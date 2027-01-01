@@ -7,6 +7,7 @@ import UIKit
 /// The game is German only, so this screen is too, and its text stays out of the string catalog.
 struct GymDataView: View {
     static let title = "Gym-Daten"
+    private static let loadTitle = "Diese Kopie laden?"
 
     @AppStorage(SunsetGymBridge.syncTextKey) private var syncText = ""
     @AppStorage(SunsetGymBridge.syncOkKey) private var syncOk = true
@@ -28,13 +29,13 @@ struct GymDataView: View {
         }
         .task { await refresh() }
         .alert(Text(verbatim: Self.title), isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
-            Button(role: .cancel) {} label: { Text(verbatim: "OK") }
+            Button(role: .cancel) {} label: { german("OK") }
         } message: { Text(verbatim: message ?? "") }
-        .alert(Text(verbatim: "Diese Kopie laden?"), isPresented: $confirmLoad, presenting: chosen) { entry in
-            Button(role: .destructive) { load(entry) } label: { Text(verbatim: "Jetzigen Stand ersetzen") }
-            Button(role: .cancel) {} label: { Text(verbatim: "Abbrechen") }
+        .alert(german(Self.loadTitle), isPresented: $confirmLoad, presenting: chosen) { entry in
+            Button(role: .destructive) { load(entry) } label: { german("Jetzigen Stand ersetzen") }
+            Button(role: .cancel) {} label: { german("Abbrechen") }
         } message: { entry in
-            Text(verbatim: "Dein Gym geht zurück auf den Stand vom \(Self.time(entry.savedAt)). Der jetzige Stand bleibt als «vor dem Laden» in der Liste.")
+            german("Dein Gym geht zurück auf den Stand vom \(Self.time(entry.savedAt)). Der jetzige Stand bleibt als «vor dem Laden» in der Liste.")
         }
     }
 
@@ -87,7 +88,7 @@ struct GymDataView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: Self.time(entry.savedAt))
                                 .font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
-                            Text(verbatim: "\(entry.place), \(entry.days) \(entry.days == 1 ? "Tag" : "Tage")")
+                            german("\(entry.place), \(entry.days) \(entry.days == 1 ? "Tag" : "Tage")")
                                 .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
                         }
                         Spacer(minLength: 8)
@@ -181,6 +182,9 @@ struct GymDataView: View {
     }
 
     // MARK: - Pieces
+
+    /// Text in the game's one language, kept out of the string catalog on purpose.
+    private func german(_ text: String) -> Text { Text(verbatim: text) }
 
     private static func time(_ seconds: Double) -> String {
         Date(timeIntervalSince1970: seconds)
