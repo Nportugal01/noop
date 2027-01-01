@@ -1,0 +1,37 @@
+#!/bin/bash
+# Sunset Gym fork: puts the exercise data and pictures into StrandiOS/SunsetGym/Uebungen before the app is
+# built. They come from the RepDB free tier (https://repdb.co), which allows use inside an app with a
+# visible credit but not republishing the dataset, so they are fetched here and never committed.
+set -euo pipefail
+COMMIT=b4b592fcb22bd74cb78ec177bd6ba670049b7f36
+cd "$(dirname "$0")/.."
+OUT=StrandiOS/SunsetGym/Uebungen
+TMP=$(mktemp -d)
+trap 'rm -rf "$TMP"' EXIT
+git init -q "$TMP"
+git -C "$TMP" fetch -q --depth 1 https://github.com/sergei-argutin/exercise-dataset.git "$COMMIT"
+git -C "$TMP" checkout -q FETCH_HEAD
+rm -rf "$OUT" && mkdir -p "$OUT"
+python3 - "$TMP" "$OUT" <<'PY'
+import json, pathlib, re, shutil, sys
+src, out = map(pathlib.Path, sys.argv[1:])
+swiss = lambda s: s.replace("ß", "ss")
+rows = []
+for e in json.loads((src / "exercises.json").read_text())["exercises"]:
+    if not re.fullmatch(r"[a-z0-9-]+", e["id"]):
+        raise SystemExit(f"unexpected id {e['id']!r}")
+    pictures = e["images"]["flat"]
+    for kind, path in pictures.items():
+        shutil.copyfile(src / path, out / f"{e['id']}-{kind}.webp")
+    rows.append({"id": e["id"], "n": swiss(e["name_de"]),
+                 # English travels along unused, ready for a language switch in the game.
+                 "en": {"n": e["name_en"], "d": e["instructions_en"], "t": e["tips_en"]},
+                 "p": e.get("primary_muscles", []), "s": e.get("secondary_muscles", []),
+                 "d": [swiss(s) for s in e["instructions_de"]], "t": [swiss(s) for s in e["tips_de"]], "c": e["category"],
+                 "h": e.get("force_type") == "static", "k": e.get("mechanic") == "compound",
+                 "i": sorted(pictures, reverse=True)})
+if len(rows) < 700:
+    raise SystemExit(f"only {len(rows)} exercises")
+(out / "uebungen.json").write_text(json.dumps(rows, ensure_ascii=False, separators=(",", ":")))
+print(len(rows), "exercises,", len(list(out.glob("*.webp"))), "pictures")
+PY

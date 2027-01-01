@@ -11,7 +11,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: sunset-gym-ios
+  group: sunset-gym-ios-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -26,6 +26,8 @@ jobs:
         run: |
           sed -i '' -E "s/^( *CURRENT_PROJECT_VERSION:).*/\1 \"9${GITHUB_RUN_NUMBER}\"/" project.yml
           grep -n "CURRENT_PROJECT_VERSION:" project.yml
+      - name: Fetch exercise data and pictures
+        run: Tools/fetch_gym_exercises.sh
       - name: Generate Xcode project
         run: xcodegen generate
       - name: Build for iPhone (unsigned)
@@ -34,7 +36,7 @@ jobs:
           -derivedDataPath build/dd
           CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
           build
-      - name: Package and publish
+      - name: Package, and publish from sunset-gym only
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: sunset-latest
@@ -43,6 +45,7 @@ jobs:
           APP=$(find build/dd/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' -type d | head -1)
           test -n "$APP"
           test -f "$APP/sunset-gym.html" || { echo "::error::sunset-gym.html is missing from the app"; exit 1; }
+          test -f "$APP/Uebungen/uebungen.json" || { echo "::error::the exercise data is missing from the app"; exit 1; }
           rm -rf "$APP/Watch"
           Tools/prepare-ios-sideload-app.sh "$APP"
           rm -rf Payload && mkdir Payload && cp -R "$APP" Payload/
@@ -69,6 +72,8 @@ jobs:
               "news": []}, open("altstore-source.json.out", "w"), indent=2)
           PY
           mv altstore-source.json.out /tmp/altstore-source.json
+          # A manual run on another branch checks the packaging without touching the release.
+          [ "$GITHUB_REF" = refs/heads/sunset-gym ] || { ls -l NOOP-SunsetGym.ipa; exit 0; }
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --prerelease --target "$GITHUB_SHA" \
             --title "NOOP mit Sunset Gym" --notes "Persoenlicher Fork von https://github.com/ryanbr/noop. Copyright 2026 NoopApp, PolyForm Noncommercial 1.0.0. Unsigniert, zum Installieren mit AltStore."
           gh release upload "$TAG" NOOP-SunsetGym.ipa /tmp/altstore-source.json --clobber

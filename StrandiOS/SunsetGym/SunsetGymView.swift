@@ -11,6 +11,7 @@ import WhoopStore
 /// way out is a question typed on the game's Coach screen, which goes through NOOP's own opt-in Coach
 /// (the wearer's key, provider and data consent) and never anywhere else.
 struct SunsetGymView: View {
+    @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
     @EnvironmentObject private var coach: AICoachEngine
@@ -19,7 +20,7 @@ struct SunsetGymView: View {
     @StateObject private var bridge = SunsetGymBridge()
 
     var body: some View {
-        SunsetGymWebView(bridge: bridge, repo: repo, profile: profile, coach: coach, router: router)
+        SunsetGymWebView(bridge: bridge, model: model, repo: repo, profile: profile, coach: coach, router: router)
             .background(Color(red: 0.153, green: 0.737, blue: 0.796).ignoresSafeArea())
             // New strap data landed, or the app came back: let the game pull again.
             .onChange(of: repo.refreshSeq) { _, _ in bridge.requestSync() }
@@ -31,18 +32,21 @@ struct SunsetGymView: View {
 
 private struct SunsetGymWebView: UIViewRepresentable {
     let bridge: SunsetGymBridge
+    let model: AppModel
     let repo: Repository
     let profile: ProfileStore
     let coach: AICoachEngine
     let router: NavRouter
 
     func makeUIView(context: Context) -> WKWebView {
+        bridge.model = model
         bridge.repo = repo
         bridge.profile = profile
         bridge.coach = coach
         bridge.router = router
         let config = WKWebViewConfiguration()
         config.userContentController.addScriptMessageHandler(bridge, contentWorld: .page, name: "gym")
+        config.setURLSchemeHandler(GymExercises(), forURLScheme: GymExercises.scheme)
         let web = WKWebView(frame: .zero, configuration: config)
         web.navigationDelegate = bridge
         web.isOpaque = false
@@ -68,13 +72,17 @@ private struct SunsetGymWebView: UIViewRepresentable {
 @MainActor
 final class SunsetGymBridge: NSObject, ObservableObject, WKScriptMessageHandlerWithReply, WKNavigationDelegate {
     weak var web: WKWebView?
+    weak var model: AppModel?
     weak var repo: Repository?
+    private let training = GymTraining()
     weak var profile: ProfileStore?
     weak var coach: AICoachEngine?
     weak var router: NavRouter?
 
     private struct Request: Decodable { let op: String; let state: String? }
 
+    private struct Pulse: Encodable { let bpm: Int?; let strap: Bool; let s: [[Int]] }
+    private struct Rest: Decodable { let sec: Int; let text: String; let buzz: Bool }
     private struct CoachInfo: Encodable { let on: Bool; let ready: Bool; let consent: Bool }
     private struct CoachQuestion: Decodable {
         struct Turn: Decodable { let role: String; let content: String }
@@ -144,6 +152,37 @@ final class SunsetGymBridge: NSObject, ObservableObject, WKScriptMessageHandlerW
                     replyHandler(String(decoding: data, as: UTF8.self), nil)
                 } catch { replyHandler(nil, error.localizedDescription) }
             }
+        case "credit":
+            // The visible credit link the exercise data's license asks for.
+            if let url = URL(string: "https://repdb.co") { UIApplication.shared.open(url) }
+            replyHandler("true", nil)
+        case "exercises":
+            Task.detached {
+                let list = GymExercises.list()
+                await MainActor.run { replyHandler(list, nil) }
+            }
+        case "live":
+            if request.state == "on", let model { training.start(model) } else { training.stop() }
+            replyHandler("true", nil)
+        case "pulse":
+            let since = Int(request.state ?? "") ?? 0
+            replyHandler(Self.json(Pulse(bpm: model?.bpm, strap: model?.live.connected == true,
+                                          s: training.samples(since: since))), nil)
+        case "pulseRange":
+            guard let range = request.state?.split(separator: ",").compactMap({ Int($0) }), range.count == 2,
+                  range[1] >= range[0], range[1] - range[0] <= 86_400 else {
+                replyHandler(nil, "bad request")
+                return
+            }
+            Task { @MainActor in
+                let stored = await self.repo?.hrSamples(from: range[0], to: range[1], limit: 90_000) ?? []
+                replyHandler(Self.json(stored.map { [$0.ts, $0.bpm] }), nil)
+            }
+        case "rest":
+            if let text = request.state, let rest = try? JSONDecoder().decode(Rest.self, from: Data(text.utf8)) {
+                training.rest(seconds: rest.sec, text: rest.text, buzz: rest.buzz)
+            } else { training.cancelRest() }
+            replyHandler("true", nil)
         case "backupInfo":
             let restored = restoredFrom
             restoredFrom = nil
