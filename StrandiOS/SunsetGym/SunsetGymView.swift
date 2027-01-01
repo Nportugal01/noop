@@ -21,7 +21,7 @@ struct SunsetGymView: View {
 
     var body: some View {
         SunsetGymWebView(bridge: bridge, model: model, repo: repo, profile: profile, coach: coach, router: router)
-            .background(Color(red: 0.153, green: 0.737, blue: 0.796).ignoresSafeArea())
+            .background(Color(red: 0.725, green: 0.341, blue: 0.247).ignoresSafeArea())
             // New strap data landed, or the app came back: let the game pull again.
             .onChange(of: repo.refreshSeq) { _, _ in bridge.requestSync() }
             .onChange(of: scenePhase) { _, phase in
