@@ -36,6 +36,55 @@ enum GymBackup {
         return (root["days"] as? [String: Any])?.count ?? 0
     }
 
+    private static func object(_ state: String) -> [String: Any]? {
+        (try? JSONSerialization.jsonObject(with: Data(state.utf8))) as? [String: Any]
+    }
+
+    private static func text(_ root: [String: Any]) throws -> String {
+        String(decoding: try JSONSerialization.data(withJSONObject: root), as: UTF8.self)
+    }
+
+    /// A copy never brings a workout back that was still running when it was made.
+    static func withoutRun(_ state: String) throws -> String {
+        guard var root = object(state) else { throw Failure.unreadable }
+        if var gym = root["gym"] as? [String: Any] { gym["run"] = NSNull(); root["gym"] = gym }
+        return try text(root)
+    }
+
+    /// The game as text for the clipboard, in the form the web version reads and writes too.
+    static func exported(_ state: String) throws -> String {
+        guard var root = object(try withoutRun(state)) else { throw Failure.unreadable }
+        root["sunset"] = 1
+        return try text(root)
+    }
+
+    /// Adds what is missing from an exported game: days, measurements, the profile, and the workouts when
+    /// there are none yet. Nothing that exists is changed. Nil when the text is not an exported game.
+    static func merged(_ current: String?, with text: String) throws -> (state: String, added: Int)? {
+        guard let other = object(text), other["sunset"] as? Int == 1,
+              let days = other["days"] as? [String: Any], let meas = other["meas"] as? [String: Any] else { return nil }
+        var root = current.flatMap(object) ?? ["days": [String: Any](), "meas": [String: Any]()]
+        var added = 0
+        for (key, source) in [("days", days), ("meas", meas)] {
+            var own = root[key] as? [String: Any] ?? [:]
+            for (day, value) in source where own[day] == nil && value is [String: Any]
+                && day.range(of: #"^\d{4}-\d{2}-\d{2}$"#, options: .regularExpression) != nil {
+                own[day] = value
+                added += 1
+            }
+            root[key] = own
+        }
+        if !(root["prof"] is [String: Any]), let prof = other["prof"] as? [String: Any] { root["prof"] = prof; added += 1 }
+        let gym = root["gym"] as? [String: Any]
+        let empty = (gym?["ses"] as? [Any] ?? []).isEmpty && !(gym?["run"] is [String: Any])
+        if empty, var new = other["gym"] as? [String: Any], let ses = new["ses"] as? [Any], new["plans"] is [Any] {
+            new["run"] = NSNull()
+            root["gym"] = new
+            added += ses.count
+        }
+        return (try self.text(root), added)
+    }
+
     // MARK: - Keychain
 
     /// `latest` is the newest copy, `previous` the one before today's first save (or before a save that

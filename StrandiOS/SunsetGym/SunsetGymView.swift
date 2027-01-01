@@ -54,6 +54,7 @@ private struct SunsetGymWebView: UIViewRepresentable {
         web.scrollView.backgroundColor = .clear
         web.scrollView.contentInsetAdjustmentBehavior = .never
         bridge.web = web
+        SunsetGymBridge.current = bridge
         if let url = Bundle.main.url(forResource: "sunset-gym", withExtension: "html") {
             web.loadFileURL(url, allowingReadAccessTo: url)
         }
@@ -67,10 +68,12 @@ private struct SunsetGymWebView: UIViewRepresentable {
     }
 }
 
-/// Answers the page's requests: load / save the game state, hand over NOOP's values, copy text, and pass
-/// a Coach question to NOOP's Coach.
+/// Answers the page's requests: load / save the game state, hand over NOOP's values, and pass a Coach
+/// question to NOOP's Coach.
 @MainActor
 final class SunsetGymBridge: NSObject, ObservableObject, WKScriptMessageHandlerWithReply, WKNavigationDelegate {
+    /// The bridge of the game's tab, for the "Gym-Daten" screen in the More menu. Nil until the tab was opened.
+    fileprivate(set) static weak var current: SunsetGymBridge?
     weak var web: WKWebView?
     weak var model: AppModel?
     weak var repo: Repository?
@@ -106,9 +109,17 @@ final class SunsetGymBridge: NSObject, ObservableObject, WKScriptMessageHandlerW
         let sleeps: [Sleep]
         let lifts: [Lift]
         let vo2: [Value]
+        let weight: [Value]
         let hrMax: Double
         let profile: Person?
     }
+
+    private struct SyncStatus: Decodable { let t: String; let ok: Bool }
+    /// What the page last said about its sync, shown on the "Gym-Daten" screen.
+    static let syncTextKey = "sunsetGym.sync.text"
+    static let syncOkKey = "sunsetGym.sync.ok"
+    /// Set when a new backup folder was picked, until the page has put its photos there.
+    private static let freshFolderKey = "sunsetGym.backup.freshFolder"
 
     /// How far back every sync reaches. Older game days stay as they were saved.
     private static let daysBack = 28
@@ -138,13 +149,10 @@ final class SunsetGymBridge: NSObject, ObservableObject, WKScriptMessageHandlerW
         case "save":
             do {
                 guard let state = request.state else { throw CocoaError(.coderInvalidValue) }
-                try saveState(state)
+                try Self.saveState(state)
                 GymBackup.stateSaved(state)
                 replyHandler("true", nil)
             } catch { replyHandler(nil, error.localizedDescription) }
-        case "copy":
-            UIPasteboard.general.string = request.state
-            replyHandler("true", nil)
         case "noop":
             Task { @MainActor in
                 do {
@@ -178,6 +186,22 @@ final class SunsetGymBridge: NSObject, ObservableObject, WKScriptMessageHandlerW
                 let stored = await self.repo?.hrSamples(from: range[0], to: range[1], limit: 90_000) ?? []
                 replyHandler(Self.json(stored.map { [$0.ts, $0.bpm] }), nil)
             }
+        case "banner":
+            let content = request.state.flatMap { try? JSONDecoder().decode(GymBanner.Content.self, from: Data($0.utf8)) }
+            GymBanner.shared.set(content)
+            replyHandler("true", nil)
+        case "remind":
+            if let text = request.state,
+               let items = try? JSONDecoder().decode([GymReminders.Item].self, from: Data(text.utf8)) {
+                GymReminders.plan(items)
+            }
+            replyHandler("true", nil)
+        case "status":
+            if let text = request.state, let status = try? JSONDecoder().decode(SyncStatus.self, from: Data(text.utf8)) {
+                UserDefaults.standard.set(status.t, forKey: Self.syncTextKey)
+                UserDefaults.standard.set(status.ok, forKey: Self.syncOkKey)
+            }
+            replyHandler("true", nil)
         case "rest":
             if let text = request.state, let rest = try? JSONDecoder().decode(Rest.self, from: Data(text.utf8)) {
                 training.rest(seconds: rest.sec, text: rest.text, buzz: rest.buzz)
@@ -186,27 +210,9 @@ final class SunsetGymBridge: NSObject, ObservableObject, WKScriptMessageHandlerW
         case "backupInfo":
             let restored = restoredFrom
             restoredFrom = nil
-            answer(replyHandler) { BackupInfo(restored: restored, info: GymBackup.info()) }
-        case "backups":
-            answer(replyHandler) { GymBackup.entries() }
-        case "backupFolder":
-            Task { @MainActor in
-                do {
-                    guard let url = await DocumentPicker.pickFolder() else { replyHandler("false", nil); return }
-                    try GymBackup.saveFolder(url)
-                    replyHandler("true", nil)
-                } catch { replyHandler(nil, error.localizedDescription) }
-            }
-        case "backupLoad":
-            guard let text = request.state,
-                  let ask = try? JSONDecoder().decode(BackupLoad.self, from: Data(text.utf8)) else {
-                replyHandler(nil, "bad request")
-                return
-            }
-            Task { @MainActor in
-                do { replyHandler(try await GymBackup.run { try GymBackup.load(ask.id, replacing: ask.current) }, nil) }
-                catch { replyHandler(nil, error.localizedDescription) }
-            }
+            let fresh = UserDefaults.standard.bool(forKey: Self.freshFolderKey)
+            UserDefaults.standard.removeObject(forKey: Self.freshFolderKey)
+            answer(replyHandler) { BackupInfo(restored: restored, fresh: fresh, info: GymBackup.info()) }
         case "photosRead":
             Task { @MainActor in
                 do { replyHandler(try await GymBackup.run { try GymBackup.readPhotos() }, nil) }
@@ -245,8 +251,7 @@ final class SunsetGymBridge: NSObject, ObservableObject, WKScriptMessageHandlerW
 
     // MARK: - Backup
 
-    private struct BackupInfo: Encodable { let restored: Double?; let info: GymBackup.Info }
-    private struct BackupLoad: Decodable { let id: String; let current: String }
+    private struct BackupInfo: Encodable { let restored: Double?; let fresh: Bool; let info: GymBackup.Info }
 
     /// When the game state was brought back from a copy on this start: the time of that copy.
     private var restoredFrom: Double?
@@ -287,7 +292,7 @@ final class SunsetGymBridge: NSObject, ObservableObject, WKScriptMessageHandlerW
 
     // MARK: - Game state (one JSON file beside NOOP's own data)
 
-    private func stateURL() throws -> URL {
+    private static func stateURL() throws -> URL {
         try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
                                     appropriateFor: nil, create: true)
             .appendingPathComponent("sunset-gym.json")
@@ -297,7 +302,7 @@ final class SunsetGymBridge: NSObject, ObservableObject, WKScriptMessageHandlerW
     /// newest copy takes its place. A file or Keychain that cannot be READ right now throws instead: the
     /// page then refuses to start, rather than saving an empty game over the real one.
     private func loadState() async throws -> String {
-        let url = try stateURL()
+        let url = try Self.stateURL()
         let exists = FileManager.default.fileExists(atPath: url.path)
         if exists {
             let data = try Data(contentsOf: url)
@@ -313,13 +318,37 @@ final class SunsetGymBridge: NSObject, ObservableObject, WKScriptMessageHandlerW
                 .appendingPathComponent("sunset-gym-defekt-\(Int(Date().timeIntervalSince1970)).json")
             try FileManager.default.moveItem(at: url, to: aside)
         }
-        try saveState(copy.state)
+        try Self.saveState(copy.state)
         restoredFrom = copy.savedAt
         return copy.state
     }
 
-    private func saveState(_ json: String) throws {
+    private static func saveState(_ json: String) throws {
         try Data(json.utf8).write(to: stateURL(), options: .atomic)
+    }
+
+    // MARK: - For the "Gym-Daten" screen
+
+    /// The saved game as JSON, or nil when there is none yet.
+    static func savedState() -> String? {
+        guard let url = try? stateURL(), let data = try? Data(contentsOf: url) else { return nil }
+        let text = String(decoding: data, as: UTF8.self)
+        return GymBackup.dayCount(text) == nil ? nil : text
+    }
+
+    /// Puts another game in place and lets the page start again with it.
+    static func replaceState(_ json: String) throws {
+        try saveState(json)
+        GymBackup.stateSaved(json)
+        current?.training.stop()
+        GymBanner.shared.set(nil)
+        current?.web?.reload()
+    }
+
+    /// Tells the page that a new folder was picked, now or when it is opened next.
+    static func folderPicked() {
+        UserDefaults.standard.set(true, forKey: freshFolderKey)
+        current?.web?.evaluateJavaScript("window.gymFolder && window.gymFolder(); null", completionHandler: nil)
     }
 
     // MARK: - NOOP values
@@ -333,7 +362,7 @@ final class SunsetGymBridge: NSObject, ObservableObject, WKScriptMessageHandlerW
 
     private func payload() async -> Payload {
         guard let repo else {
-            return Payload(days: [], workouts: [], sleeps: [], lifts: [], vo2: [], hrMax: 190, profile: nil)
+            return Payload(days: [], workouts: [], sleeps: [], lifts: [], vo2: [], weight: [], hrMax: 190, profile: nil)
         }
         let now = Date()
         let nowTs = Int(now.timeIntervalSince1970)
@@ -372,10 +401,15 @@ final class SunsetGymBridge: NSObject, ObservableObject, WKScriptMessageHandlerW
         for p in await repo.exploreSeries(key: "vo2max_est", source: "my-whoop", days: Self.daysBack) { vo2[p.day] = p.value }
         for p in await repo.exploreSeries(key: "vo2max", source: "apple-health", days: Self.daysBack) { vo2[p.day] = p.value }
 
+        // Body weight NOOP already holds from Apple Health. The page keeps what was typed in by hand.
+        let weight = await repo.exploreSeries(key: "weight", source: "apple-health", days: Self.daysBack)
+            .map { Payload.Value(day: $0.day, value: $0.value) }
+
         let age = profile?.age ?? 30
         let override = profile?.hrMaxOverride ?? 0
         return Payload(days: days, workouts: workouts, sleeps: sleeps, lifts: lifts,
                        vo2: vo2.keys.sorted().map { Payload.Value(day: $0, value: vo2[$0] ?? 0) },
+                       weight: weight,
                        hrMax: override > 0 ? Double(override) : 208 - 0.7 * Double(age),
                        profile: profile.map { Payload.Person(age: $0.age, h: $0.heightCm, sex: $0.sex) })
     }
