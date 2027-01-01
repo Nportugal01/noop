@@ -124,11 +124,14 @@ final class SunsetGymBridge: NSObject, ObservableObject, WKScriptMessageHandlerW
         }
         switch request.op {
         case "load":
-            do { replyHandler(try loadState(), nil) } catch { replyHandler(nil, error.localizedDescription) }
+            Task { @MainActor in
+                do { replyHandler(try await self.loadState(), nil) } catch { replyHandler(nil, error.localizedDescription) }
+            }
         case "save":
             do {
                 guard let state = request.state else { throw CocoaError(.coderInvalidValue) }
                 try saveState(state)
+                GymBackup.stateSaved(state)
                 replyHandler("true", nil)
             } catch { replyHandler(nil, error.localizedDescription) }
         case "copy":
@@ -141,6 +144,38 @@ final class SunsetGymBridge: NSObject, ObservableObject, WKScriptMessageHandlerW
                     replyHandler(String(decoding: data, as: UTF8.self), nil)
                 } catch { replyHandler(nil, error.localizedDescription) }
             }
+        case "backupInfo":
+            let restored = restoredFrom
+            restoredFrom = nil
+            answer(replyHandler) { BackupInfo(restored: restored, info: GymBackup.info()) }
+        case "backups":
+            answer(replyHandler) { GymBackup.entries() }
+        case "backupFolder":
+            Task { @MainActor in
+                do {
+                    guard let url = await DocumentPicker.pickFolder() else { replyHandler("false", nil); return }
+                    try GymBackup.saveFolder(url)
+                    replyHandler("true", nil)
+                } catch { replyHandler(nil, error.localizedDescription) }
+            }
+        case "backupLoad":
+            guard let text = request.state,
+                  let ask = try? JSONDecoder().decode(BackupLoad.self, from: Data(text.utf8)) else {
+                replyHandler(nil, "bad request")
+                return
+            }
+            Task { @MainActor in
+                do { replyHandler(try await GymBackup.run { try GymBackup.load(ask.id, replacing: ask.current) }, nil) }
+                catch { replyHandler(nil, error.localizedDescription) }
+            }
+        case "photosRead":
+            Task { @MainActor in
+                do { replyHandler(try await GymBackup.run { try GymBackup.readPhotos() }, nil) }
+                catch { replyHandler(nil, error.localizedDescription) }
+            }
+        case "photosSave":
+            let photos = request.state ?? "[]"
+            answer(replyHandler) { try GymBackup.writePhotos(photos); return true }
         case "coachInfo":
             let info = CoachInfo(on: CoachBriefScheduler.coachMasterEnabled,
                                  ready: coach?.isConfigured ?? false,
@@ -168,6 +203,22 @@ final class SunsetGymBridge: NSObject, ObservableObject, WKScriptMessageHandlerW
 
     /// iOS may drop a background web page to free memory; show it again instead of a blank tab.
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { webView.reload() }
+
+    // MARK: - Backup
+
+    private struct BackupInfo: Encodable { let restored: Double?; let info: GymBackup.Info }
+    private struct BackupLoad: Decodable { let id: String; let current: String }
+
+    /// When the game state was brought back from a copy on this start: the time of that copy.
+    private var restoredFrom: Double?
+
+    /// Does backup work off the main thread and sends its result to the page.
+    private func answer<T: Encodable>(_ reply: @escaping @MainActor @Sendable (Any?, String?) -> Void,
+                                      _ work: @escaping () throws -> T) {
+        Task { @MainActor in
+            do { reply(Self.json(try await GymBackup.run(work)), nil) } catch { reply(nil, error.localizedDescription) }
+        }
+    }
 
     // MARK: - Coach
 
@@ -203,10 +254,29 @@ final class SunsetGymBridge: NSObject, ObservableObject, WKScriptMessageHandlerW
             .appendingPathComponent("sunset-gym.json")
     }
 
-    private func loadState() throws -> String {
+    /// The saved game. When the file is gone (the app was deleted and installed again) or damaged, the
+    /// newest copy takes its place. A file or Keychain that cannot be READ right now throws instead: the
+    /// page then refuses to start, rather than saving an empty game over the real one.
+    private func loadState() async throws -> String {
         let url = try stateURL()
-        guard FileManager.default.fileExists(atPath: url.path) else { return "null" }
-        return try String(contentsOf: url, encoding: .utf8)
+        let exists = FileManager.default.fileExists(atPath: url.path)
+        if exists {
+            let data = try Data(contentsOf: url)
+            let text = String(decoding: data, as: UTF8.self)
+            if GymBackup.dayCount(text) != nil { return text }
+        }
+        guard let copy = try await GymBackup.run({ try GymBackup.newestUsable() }) else {
+            if exists { throw CocoaError(.fileReadCorruptFile) }
+            return "null"
+        }
+        if exists {
+            let aside = url.deletingLastPathComponent()
+                .appendingPathComponent("sunset-gym-defekt-\(Int(Date().timeIntervalSince1970)).json")
+            try FileManager.default.moveItem(at: url, to: aside)
+        }
+        try saveState(copy.state)
+        restoredFrom = copy.savedAt
+        return copy.state
     }
 
     private func saveState(_ json: String) throws {
