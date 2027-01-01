@@ -11,7 +11,7 @@ trap 'rm -rf "$TMP"' EXIT
 git init -q "$TMP"
 git -C "$TMP" fetch -q --depth 1 https://github.com/sergei-argutin/exercise-dataset.git "$COMMIT"
 git -C "$TMP" checkout -q FETCH_HEAD
-rm -rf "$OUT" && mkdir -p "$OUT"
+mkdir -p "$OUT" && rm -f "$OUT"/*.webp "$OUT"/uebungen.json
 python3 - "$TMP" "$OUT" <<'PY'
 import json, pathlib, re, shutil, sys
 src, out = map(pathlib.Path, sys.argv[1:])
