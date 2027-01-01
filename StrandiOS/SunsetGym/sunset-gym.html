@@ -679,8 +679,9 @@ const T = (() => {
     return { v: learn || up >= need ? 'ok' : up >= 3 || peak >= hrMax * .6 ? 'unklar' : 'puls', up };
   }
   // Am Ende des Trainings: Unklare Sätze zählen, wenn mindestens die Hälfte der geprüften Sätze klar belegt ist
-  function settle(sets) {
-    if (sets.some(x => x.v === 'neu' || x.v === 'wartet')) return; const n = v => sets.filter(x => x.v === v).length, ok = sets.filter(x => x.v === 'ok' && !x.u).length, un = n('unklar');
+  // force: nach 7 Tagen kommen keine Pulsdaten mehr, dann entscheiden die übrigen Sätze
+  function settle(sets, force) {
+    if (!force && sets.some(x => x.v === 'neu' || x.v === 'wartet')) return; const n = v => sets.filter(x => x.v === v).length, ok = sets.filter(x => x.v === 'ok' && !x.u).length, un = n('unklar');
     if (un) for (const x of sets) if (x.v === 'unklar') { if (ok >= (ok + un + n('puls')) / 2) { x.v = 'ok'; x.u = 1; } else x.v = 'puls'; }
   }
   // Zählt Minuten: locker ab 60 % vom Maximalpuls, hart ab 80 %
@@ -924,7 +925,7 @@ async function many(list,done){if(!ready||busy||!list.length)return;busy=true;$(
  busy=false;$('h-ok').disabled=$('h-un').disabled=false;filled='';level(render())}
 $('h-ok').onclick=()=>{many(plan,'Fertig. Deine Werte sind im Spiel.');plan=[]};
 let syn=false;async function sync(){if(!N.on||!ready||busy||syn)return;syn=true;const st=(t,bad)=>{N.status({t,ok:!bad}).catch(()=>{});if(syncBad!==!!bad){syncBad=!!bad;render()}};
- try{const x=await N.fetch(),today=G.key(new Date()),R=S.gym?.run,g=N.convert(x,today,[...(S.gym?.ses||[]),...(R?[{a:R.a,b:Math.max(now(),R.a+60)}]:[])]),L=H.merge(S,g);
+ try{const x=await N.fetch(),today=G.key(new Date()),R=S.gym?.run,g=N.convert(x,today,[...(S.gym?.ses||[]),...(S.gym?.gone||[]),...(R?[{a:R.a,b:Math.max(now(),R.a+60)}]:[])]),L=H.merge(S,g);
   for(const[c,k,v]of L)S[c][k]=v;
   let p=false;if(S.gym&&x.hrMax>100&&S.gym.hrMax!==x.hrMax){S.gym.hrMax=x.hrMax;p=true}if(!S.prof&&x.profile?.age>=14&&x.profile.h>=130){const f=x.profile.sex==='female';S.prof={age:x.profile.age,h:x.profile.h,sex:f?'f':'m',bf:f?22:12,vo:null,start:today};p=true}
   if(L.length||p){await keep();filled='';prof();level(render())}else lost(render());
@@ -971,7 +972,7 @@ let gT=0,gBusy=false;async function gLive(){if(!N.on||!S.gym?.run)return;try{awa
 async function gPull(){if(gBusy)return;gBusy=true;try{const x=await N.pulse(GY.hr.at(-1)?.[0]||0);GY.bpm=x.bpm??null;GY.hr.push(...x.s)}catch{GY.bpm=null}gBusy=false}
 let gN=0;function gTick(){const r=S.gym?.run;if(!r){clearInterval(gT);return}if(++gN%2===0)gPull();
  if($('lauf').hidden)return;const p=$('l-pu');if(p){p.className='pu'+(GY.bpm?'':' off');p.innerHTML=GY.bpm?`<b>${GY.bpm}</b><span>Live-Puls</span>`:'<b>–</b><span>Kein Puls. Verbinde dein WHOOP in NOOP, sonst warten die XP.</span>'}
- const c=$('l-c'),t=now();if(c){if(r.set)c.textContent=mmss(t-r.set);else if(r.rest>t)c.textContent=mmss(r.rest-t);else if(r.rest){r.rest=0;gBanner();gDraw();say('Pause vorbei. Nächster Satz.',true)}
+ const c=$('l-c'),t=now();if(c){if(r.set)c.textContent=mmss(t-r.set);else if(r.rest>t)c.textContent=mmss(r.rest-t);else if(r.rest){r.rest=0;gBanner();if(document.activeElement?.tagName==='INPUT'){c.textContent='0:00';GY.late=true}else gDraw();say('Pause vorbei. Nächster Satz.',true)}
   else if(r.cardio&&!r.cardio.b){c.textContent=mmss(t-r.cardio.a);const x=T.cardio(GY.hr,r.cardio.a,t,hrMax()),n=x.easy+x.hard;$('l-cn').textContent=`${n} von ${r.cardio.goal} Minuten zählen${x.hard?`, davon ${x.hard} hart`:''}. Dein Puls sollte mindestens ${Math.ceil(hrMax()*.6)} sein.`;if(n>=r.cardio.goal&&!r.cardio.ok){r.cardio.ok=true;say('Cardio geschafft. Du kannst beenden oder weitermachen.',true);N.rest({sec:1,text:'Cardio geschafft.',buzz:g().buzz}).catch(()=>{})}}}
  if(r.sets.some(x=>x.v==='neu'&&t>x.b+T.WARTEN+4)){gCheck(r.sets,GY.hr);gSave();if(!r.set&&document.activeElement?.tagName!=='INPUT')gDraw()}}
 function gCheck(sets,hr){for(const x of sets)if(x.v==='neu'||x.v==='wartet'||x.v==='unklar')Object.assign(x,T.check(x,{hr,hrMax:hrMax(),hold:GY.X[x.e]?.h,learn:x.l??learn(),ups:ups(x.e)}))}
@@ -1015,13 +1016,13 @@ function gBook(s,first){const d=structuredClone(S.days[s.k]||{}),e=T.entry(s),ha
 const gXp=k=>{const x=G.dayXp(S.days[k]||{});return x.str+x.end};
 function gPr(s){const old=g().ses.filter(x=>x.a<s.a);return s.sets.some(x=>{if(x.v!=='ok')return false;const o=old.flatMap(y=>y.sets).filter(y=>y.e===x.e&&y.v==='ok').map(y=>T.score(y.kg,y.r));return o.length&&T.score(x.kg,x.r)>Math.max(...o)*1.001})}
 async function gFinish(){const a=g(),r=a.run;if(!r||GY.fin)return;GY.fin=true;const b=now(),s={id:r.id,k:G.key(new Date(r.a*1000)),a:r.a,b,plan:r.plan,n:r.n,sets:r.sets,cardio:r.cardio?{...r.cardio,b:r.cardio.b||b}:null};
- try{let hr=GY.hr;try{hr=await gRange(r.a-30,b+60)}catch{}gCheck(s.sets,hr);T.settle(s.sets);if(s.cardio)Object.assign(s.cardio,T.cardio(hr,s.cardio.a,s.cardio.b,hrMax()))
+ try{let hr=GY.hr;try{hr=await gRange(r.a-30,b+60)}catch{}gCheck(s.sets,hr);for(const x of s.sets)if(x.b+T.WARTEN>b&&(x.v==='puls'||x.v==='unklar')){x.v='wartet';setTimeout(gLate,(T.WARTEN+10)*1000)}T.settle(s.sets);if(s.cardio)Object.assign(s.cardio,T.cardio(hr,s.cardio.a,s.cardio.b,hrMax()))
   ;if(s.cardio&&s.cardio.b-s.cardio.a<60)s.cardio=null;s.pr=gPr(s);const was=gXp(s.k),had=S.days[s.k]&&structuredClone(S.days[s.k]);if(s.sets.length||s.cardio){a.ses.push(s);gBook(s,true)}a.run=null;
   try{await keep()}catch(e){a.run=r;a.ses=a.ses.filter(x=>x!==s);if(had)S.days[s.k]=had;else delete S.days[s.k];throw e}
   clearInterval(gT);gBanner();N.live('off').catch(()=>{});GY.done={...s,items:r.items,xp:gXp(s.k)-was};filled='';gDraw();scrollTo(0,0);level(render())}
  catch(e){console.error(e);say('Das Training konnte nicht gespeichert werden. Es läuft weiter, versuch es nochmals.')}GY.fin=false}
 // Wartende Trainings nochmals prüfen, sobald neue Pulsdaten da sind
-async function gLate(){if(!N.on||!S.gym||!Object.keys(GY.X).length)return;let any=false;for(const s of S.gym.ses){if(now()-s.b>7*86400||!(s.sets.some(x=>x.v==='wartet'||x.v==='unklar')||s.cardio?.wait))continue;
+async function gLate(){if(!N.on||!S.gym||!Object.keys(GY.X).length)return;let any=false;for(const s of S.gym.ses){if(now()-s.b>7*86400&&s.sets.some(x=>x.v==='unklar')){T.settle(s.sets,true);s.pr=gPr(s);gBook(s,false);any=true;continue}if(now()-s.b>7*86400||!(s.sets.some(x=>x.v==='wartet'||x.v==='unklar')||s.cardio?.wait))continue;
   try{const hr=await gRange(s.a-30,s.b+60),was=JSON.stringify(s);gCheck(s.sets,hr);T.settle(s.sets);if(s.cardio)Object.assign(s.cardio,T.cardio(hr,s.cardio.a,s.cardio.b,hrMax()));if(JSON.stringify(s)!==was){s.pr=gPr(s);gBook(s,false);any=true}}catch(e){console.error(e)}}
  if(any){await gSave();filled='';level(render())}}
 
@@ -1057,8 +1058,8 @@ function gOld(){const a=g(),s=a.ses.find(x=>x.id===GY.old),o=$('alt-in');$('alt'
  if(!s){const L=[...a.ses].sort((x,y)=>y.a-x.a);o.innerHTML=L.length?L.slice(0,GY.oldN||20).map(x=>`<div class="row it"><span><b>${esc(x.n)}</b><br>${fmt(x.k)}, ${x.sets.length} Sätze${x.cardio?', Cardio':''}${x.pr?', Bestwert':''}</span><button data-g="old:${esc(x.id)}">Öffnen</button></div>`).join('')+(L.length>(GY.oldN||20)?'<button data-g="oldm" style="width:100%;margin-top:12px">Mehr anzeigen</button>':''):'<p>Nach deinem ersten Training findest du es hier.</p>';return}
  o.innerHTML=`<h2>${esc(s.n)}</h2><p class="dim">${fmt(s.k)}, ${Math.round((s.b-s.a)/60)} Minuten. Vertippt? Ändere Gewicht oder Wiederholungen direkt hier.</p>${[...new Set(s.sets.map(x=>x.e))].map(e=>{let n=0;return`<h3 style="margin:22px 0 8px">${nm(e)}</h3><div class="sz hd"><span>Satz</span><span>kg</span><span>${GY.X[e]?.h?'Sek.':'Wdh.'}</span><span></span></div>${s.sets.map((x,i)=>x.e!==e?'':`<div class="sz"><b>${++n}</b><input data-o="${i}:kg" type="number" inputmode="decimal" step="any" min="0" max="999" value="${x.kg||''}" placeholder="0" aria-label="Satz ${n}, Gewicht in kg"><input data-o="${i}:r" type="number" inputmode="numeric" min="1" max="999" value="${x.r}" aria-label="Satz ${n}, Wiederholungen"><button data-g="odel:${i}">Löschen</button><small>${WHY[x.v]}</small></div>`).join('')}`}).join('')}${s.cardio?`<p style="margin-top:20px">Cardio: ${Math.round((s.cardio.b-s.cardio.a)/60)} Minuten, davon zählen ${(s.cardio.easy||0)+(s.cardio.hard||0)}.</p>`:''}<button data-g="odall" style="width:100%;margin-top:24px">Ganzes Training löschen</button>`}
 // Nach einer Korrektur Spieltag und Bestwerte neu rechnen
-async function gFix(s,gone){const a=g(),d=S.days[s.k],o=old;if(d)for(const f of['strength','cardio'])if(d[f]){d[f]=d[f].filter(x=>x.sid!==s.id);if(!d[f].length)delete d[f]}if(gone)a.ses=a.ses.filter(x=>x!==s);else{s.pr=gPr(s);gBook(s,true)}
- for(const x of a.ses)if(x.a>s.a){const p=gPr(x);if(p!==!!x.pr){x.pr=p;gBook(x,false)}}await gSave();filled='';old=null;const r=render();old=o&&r;gDraw();if(s.sets.some(x=>x.v==='wartet'))gLate()}
+async function gFix(s,gone,quiet){const a=g(),d=S.days[s.k],o=old,had=['strength','cardio'].some(f=>d?.[f]?.some(x=>x.sid===s.id));if(d)for(const f of['strength','cardio'])if(d[f]){d[f]=d[f].filter(x=>x.sid!==s.id);if(!d[f].length)delete d[f]}if(gone){a.ses=a.ses.filter(x=>x!==s);a.gone=[...(a.gone||[]).filter(x=>now()-x.b<35*86400),{a:s.a,b:s.b}]}else{s.pr=gPr(s);if(had){const rest=d.rest;gBook(s,true);if(rest!==undefined)S.days[s.k].rest=rest}}
+ for(const x of a.ses)if(x.a>s.a){const p=gPr(x);if(p!==!!x.pr){x.pr=p;gBook(x,false)}}await gSave();filled='';old=null;const r=render();old=o&&r;if(!quiet)gDraw();if(s.sets.some(x=>x.v==='wartet'))gLate()}
 
 // Muskelkarte: Sätze pro Muskel in dieser Woche
 function gMus(){const a=g(),mon=G.date(G.mon(G.key(new Date())));mon.setHours(0);const L=T.load(a.ses,GY.X,mon/1000),my=new Set(a.plans.flatMap(p=>p.items).flatMap(i=>T.groups(GY.X[i.e]?.p))),Z=10,col=k=>{const n=L[k]||0;return n>=Z?'#5fb848':n>0?'#f0a43c':my.has(k)?'#ee5c8d':'#8f8799'};
@@ -1095,18 +1096,22 @@ const ACT={
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.v){const v=b.dataset.v;if(v==='ueb')GY.open=null;else if(v==='plaene'||v==='training'||v==='home'||v==='alt'){GY.edit=GY.old=null;GY.pick=GY.open=null}gDraw();if(v==='ueb'&&GY.y){scrollTo(0,GY.y);GY.y=0}}
  if(b.dataset.g&&ready){const[k,...r]=b.dataset.g.split(':');ACT[k]?.(...(r.length?r:['']),b)}});
 document.addEventListener('click',e=>{const m=e.target.closest('[data-mu]')?.dataset.mu;if(!m||!ready)return;if(V()==='ueb')ACT.mus(GY.m===m?'':m);else{GY.pick=GY.open=null;GY.q=GY.ge='';GY.f=false;GY.m=m;GY.more=60;gGo('ueb')}});
+// Auf dem iPhone verliert ein Feld beim Tippen auf einen Knopf nicht sicher den Fokus. Darum zuerst übernehmen, was darin steht.
+document.addEventListener('click',e=>{const a=document.activeElement;if(a?.tagName==='INPUT'&&e.target.closest('button'))a.blur()},true);
+// Endet die Pause beim Tippen, wird erst danach neu gezeichnet
+document.addEventListener('focusout',()=>{if(GY.late)setTimeout(()=>{if(GY.late&&document.activeElement?.tagName!=='INPUT'){GY.late=false;if(V()==='lauf')gDraw()}},350)});
 document.addEventListener('input',e=>{if(e.target.id==='u-q'){GY.q=e.target.value;GY.more=60;uList()}});
 document.addEventListener('change',e=>{const t=e.target,a=S.gym;if(!a||!ready)return;if(t.id==='u-m'||t.id==='u-g'){GY[t.id==='u-m'?'m':'ge']=t.value;GY.more=60;uList();return}const lim=()=>{const v=parseFloat(t.value);return t.value===''||!Number.isFinite(v)?null:Math.min(+t.max,Math.max(+t.min,v))};
  if(t.id==='l-goal'&&a.run?.cardio){a.run.cardio.goal=Math.max(5,Math.min(180,val('l-goal')||20));a.run.cardio.ok=false;gSave()}
  if(t.id==='l-kg'||t.id==='l-r'){const x=a.run&&lastSet(a.run),k=t.id==='l-kg'?'kg':'r';if(!x)return;const v=val(t.id);if(k==='r'&&!(v>=1)){t.value=x.r;return}x[k]=k==='r'?Math.round(v):v??0;x.v='neu';const w=$('l-nk');if(w&&k==='kg'&&v)w.hidden=true;const row=document.querySelector(`[data-g="del:${a.run.sets.indexOf(x)}"]`)?.closest('.sz');if(row){row.querySelector(`[data-w$=":${k}"]`).value=x[k]||'';row.querySelector('small').textContent=WHY.neu}gSave();return}
  if(t.dataset.w){const[at,i,k]=t.dataset.w.split(':'),R=a.run,it=at==='run'?R?.items[R.i]:a.plans.find(x=>x.id===GY.edit)?.items[+at];if(!it)return;let v=lim();if(v!=null&&k!=='kg')v=Math.max(+t.min,Math.round(v));const D=at==='run'?R.sets.filter(x=>x.e===it.e):[],d=D[+i];
   if(d){if(k==='r'&&v==null){t.value=d.r;return}d[k]=v??0;d.v='neu';t.closest('.sz').querySelector('small').textContent=WHY.neu}else{it.w??=[];for(let j=0;j<=+i;j++)it.w[j]??={};if(v==null)delete it.w[+i][k];else it.w[+i][k]=v;const c=$('l-t');if(at==='run'&&c)c.innerHTML=sCard(it,D.length,target(it))}t.value=v??'';gSave();return}
- if(t.dataset.o){const[i,k]=t.dataset.o.split(':'),s2=a.ses.find(x=>x.id===GY.old),x=s2?.sets[+i],v=lim();if(!x)return;if(k==='r'&&v==null){t.value=x.r;return}x[k]=k==='r'?Math.round(v):v??0;const low=x.t&&T.score(x.kg,x.r)<x.t*.85;if(low&&x.v==='ok')x.v='leicht';else if(!low&&x.v==='leicht'&&now()-s2.b<7*86400)x.v='wartet';gFix(s2);say('Geändert.');return}
+ if(t.dataset.o){const[i,k]=t.dataset.o.split(':'),s2=a.ses.find(x=>x.id===GY.old),x=s2?.sets[+i],v=lim();if(!x)return;if(k==='r'&&v==null){t.value=x.r;return}x[k]=k==='r'?Math.round(v):v??0;const low=x.t&&T.score(x.kg,x.r)<x.t*.85;if(low&&x.v==='ok')x.v='leicht';else if(!low&&x.v==='leicht'&&now()-s2.b<7*86400)x.v='wartet';t.closest('.sz').querySelector('small').textContent=WHY[x.v];gFix(s2,false,true);say('Geändert.');return}
  if(t.dataset.s){const k=t.dataset.s;if(k==='buzz')a.buzz=t.checked;else if(k==='do'||k==='so'){(a.remind??={})[k]=t.checked;render()}else{const v=lim();if(v!=null)a[k]=Math.round(v);t.value=a[k]}gSave()}
  if(t.dataset.p){const p=a.plans.find(x=>x.id===GY.edit);if(!p)return;const[k,i]=t.dataset.p.split(':');if(k==='n'){p.n=t.value.trim()||'Plan';t.value=p.n}else{const x=p.items[+i],v=lim();if(v!=null)x[k]=k==='st'?v:Math.round(v);else if(k==='p')x.p=0;if(k==='lo'&&x.hi<x.lo)x.hi=x.lo;if(k==='hi'&&x.lo>x.hi)x.lo=x.hi;gSave();gDraw();return}gSave()}});
 async function gInit(){if(!N.on)return;try{GY.X=Object.fromEntries((await N.exercises()).map(x=>[x.id,x]))}catch(e){console.error(e)}EX=GY.X;const a=g();
  // Gewichtsschritte einmalig an das Gerät anpassen. Selbst gewählte Schritte bleiben.
- if(!a.v&&Object.keys(EX).length){for(const i of[...a.plans.flatMap(p=>p.items),...(a.run?.items||[])])if(i.st===2.5&&EX[i.e])i.st=T.step(EX[i.e]);a.v=1;gSave()}if(a.run?.log)delete a.run.log;
+ if(!a.v&&Object.keys(EX).length){for(const i of[...a.plans.flatMap(p=>p.items),...(a.run?.items||[])])if(i.st===2.5&&EX[i.e])i.st=T.step(EX[i.e]);a.v=1;gSave()}if(a.run?.log){const l=a.run.log,e=a.run.items[a.run.i]?.e;if(e&&l.r>0){a.run.sets.push({e,kg:l.kg||0,r:l.r,a:l.a,b:l.b,v:'neu',l:learn()});a.run.ls=l.b}delete a.run.log;gSave()}
  render();gDraw();gBanner();if(a.run)gLive();gLate()}
 }</script>
 

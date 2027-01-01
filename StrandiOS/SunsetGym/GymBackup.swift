@@ -44,6 +44,11 @@ enum GymBackup {
         String(decoding: try JSONSerialization.data(withJSONObject: root), as: UTF8.self)
     }
 
+    /// True while a workout is running in this game.
+    static func hasRun(_ state: String?) -> Bool {
+        (state.flatMap(object)?["gym"] as? [String: Any])?["run"] is [String: Any]
+    }
+
     /// A copy never brings a workout back that was still running when it was made.
     static func withoutRun(_ state: String) throws -> String {
         guard var root = object(state) else { throw Failure.unreadable }

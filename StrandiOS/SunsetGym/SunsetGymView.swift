@@ -78,6 +78,9 @@ final class SunsetGymBridge: NSObject, ObservableObject, WKScriptMessageHandlerW
     weak var model: AppModel?
     weak var repo: Repository?
     private let training = GymTraining()
+    /// Another game was put in place and the page has not started again yet. Until then it still holds the
+    /// old one, and must not save it over the new.
+    private var replacing = false
     weak var profile: ProfileStore?
     weak var coach: AICoachEngine?
     weak var router: NavRouter?
@@ -143,10 +146,12 @@ final class SunsetGymBridge: NSObject, ObservableObject, WKScriptMessageHandlerW
         }
         switch request.op {
         case "load":
+            replacing = false
             Task { @MainActor in
                 do { replyHandler(try await self.loadState(), nil) } catch { replyHandler(nil, error.localizedDescription) }
             }
         case "save":
+            guard !replacing else { replyHandler(nil, "replaced"); return }
             do {
                 guard let state = request.state else { throw CocoaError(.coderInvalidValue) }
                 try Self.saveState(state)
@@ -340,6 +345,7 @@ final class SunsetGymBridge: NSObject, ObservableObject, WKScriptMessageHandlerW
     static func replaceState(_ json: String) throws {
         try saveState(json)
         GymBackup.stateSaved(json)
+        current?.replacing = true
         current?.training.stop()
         GymBanner.shared.set(nil)
         current?.web?.reload()

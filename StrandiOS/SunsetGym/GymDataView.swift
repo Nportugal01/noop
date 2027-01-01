@@ -135,6 +135,10 @@ struct GymDataView: View {
     }
 
     private func load(_ entry: GymBackup.Entry) {
+        guard !GymBackup.hasRun(SunsetGymBridge.savedState()) else {
+            message = "Beende zuerst dein Training im Gym."
+            return
+        }
         busy = true
         Task {
             do {
@@ -160,6 +164,10 @@ struct GymDataView: View {
     }
 
     private func pasteState() {
+        guard !GymBackup.hasRun(SunsetGymBridge.savedState()) else {
+            message = "Beende zuerst dein Training im Gym."
+            return
+        }
         guard let text = UIPasteboard.general.string,
               let result = try? GymBackup.merged(SunsetGymBridge.savedState(), with: text) else {
             message = "In der Zwischenablage liegt kein Spielstand. Kopiere ihn zuerst in der anderen App."
