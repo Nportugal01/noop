@@ -16,6 +16,13 @@ python3 - "$TMP" "$OUT" <<'PY'
 import json, pathlib, re, shutil, sys
 src, out = map(pathlib.Path, sys.argv[1:])
 swiss = lambda s: s.replace("ß", "ss")
+# Equipment in the few groups the game filters by. Every machine falls into "maschine".
+GEAR = {**dict.fromkeys(["dumbbell"], "kurz"), **dict.fromkeys(["barbell", "ez_bar", "trap_bar"], "lang"),
+        "cable": "kabel", "kettlebell": "kettle",
+        **dict.fromkeys(["pull_up_bar", "dip_station", "flat_bench", "plyo_box", "rings", "climbing_rope", None], "koerper"),
+        **dict.fromkeys(["resistance_band", "loop_band", "suspension_trainer", "bosu_ball", "stability_ball", "plates",
+                         "battle_rope", "ab_wheel", "jump_rope", "medicine_ball", "slam_ball", "wall_ball", "sandbag",
+                         "sled", "wrist_roller"], "klein")}
 rows = []
 for e in json.loads((src / "exercises.json").read_text())["exercises"]:
     if not re.fullmatch(r"[a-z0-9-]+", e["id"]):
@@ -29,6 +36,7 @@ for e in json.loads((src / "exercises.json").read_text())["exercises"]:
                  "p": e.get("primary_muscles", []), "s": e.get("secondary_muscles", []),
                  "d": [swiss(s) for s in e["instructions_de"]], "t": [swiss(s) for s in e["tips_de"]], "c": e["category"],
                  "h": e.get("force_type") == "static", "k": e.get("mechanic") == "compound",
+                 "g": GEAR.get(e.get("equipment"), "maschine"),
                  "i": sorted(pictures, reverse=True)})
 if len(rows) < 700:
     raise SystemExit(f"only {len(rows)} exercises")
