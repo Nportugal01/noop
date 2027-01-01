@@ -6,16 +6,20 @@ import WhoopStore
 
 /// Sunset Gym: a personal fitness game that lives inside NOOP as its own tab. The game itself is one
 /// bundled, offline HTML file (`sunset-gym.html`); this file shows it and hands it the daily values,
-/// workouts and logged sets NOOP already holds. Reads only. Nothing leaves the phone: the page's
-/// content policy forbids every network request, and navigation away from the file is refused below.
+/// workouts and logged sets NOOP already holds. It only reads NOOP's data. The page itself cannot reach
+/// the network: its content policy forbids every request, and navigation away is refused below. The one
+/// way out is a question typed on the game's Coach screen, which goes through NOOP's own opt-in Coach
+/// (the wearer's key, provider and data consent) and never anywhere else.
 struct SunsetGymView: View {
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
+    @EnvironmentObject private var coach: AICoachEngine
+    @EnvironmentObject private var router: NavRouter
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var bridge = SunsetGymBridge()
 
     var body: some View {
-        SunsetGymWebView(bridge: bridge, repo: repo, profile: profile)
+        SunsetGymWebView(bridge: bridge, repo: repo, profile: profile, coach: coach, router: router)
             .background(Color(red: 0.153, green: 0.737, blue: 0.796).ignoresSafeArea())
             // New strap data landed, or the app came back: let the game pull again.
             .onChange(of: repo.refreshSeq) { _, _ in bridge.requestSync() }
@@ -29,10 +33,14 @@ private struct SunsetGymWebView: UIViewRepresentable {
     let bridge: SunsetGymBridge
     let repo: Repository
     let profile: ProfileStore
+    let coach: AICoachEngine
+    let router: NavRouter
 
     func makeUIView(context: Context) -> WKWebView {
         bridge.repo = repo
         bridge.profile = profile
+        bridge.coach = coach
+        bridge.router = router
         let config = WKWebViewConfiguration()
         config.userContentController.addScriptMessageHandler(bridge, contentWorld: .page, name: "gym")
         let web = WKWebView(frame: .zero, configuration: config)
@@ -55,14 +63,27 @@ private struct SunsetGymWebView: UIViewRepresentable {
     }
 }
 
-/// Answers the page's four requests: load / save the game state, hand over NOOP's values, copy text.
+/// Answers the page's requests: load / save the game state, hand over NOOP's values, copy text, and pass
+/// a Coach question to NOOP's Coach.
 @MainActor
 final class SunsetGymBridge: NSObject, ObservableObject, WKScriptMessageHandlerWithReply, WKNavigationDelegate {
     weak var web: WKWebView?
     weak var repo: Repository?
     weak var profile: ProfileStore?
+    weak var coach: AICoachEngine?
+    weak var router: NavRouter?
 
     private struct Request: Decodable { let op: String; let state: String? }
+
+    private struct CoachInfo: Encodable { let on: Bool; let ready: Bool; let consent: Bool }
+    private struct CoachQuestion: Decodable {
+        struct Turn: Decodable { let role: String; let content: String }
+        let system: String
+        let context: String
+        let messages: [Turn]
+    }
+    /// Exactly one of the two is set. `error` is a short code the page turns into its own words.
+    private struct CoachReply: Encodable { var text: String?; var error: String? }
 
     private struct Payload: Encodable {
         struct Day: Encodable { let day: String; let sleepMin: Double?; let recovery: Double?; let steps: Int? }
@@ -120,6 +141,21 @@ final class SunsetGymBridge: NSObject, ObservableObject, WKScriptMessageHandlerW
                     replyHandler(String(decoding: data, as: UTF8.self), nil)
                 } catch { replyHandler(nil, error.localizedDescription) }
             }
+        case "coachInfo":
+            let info = CoachInfo(on: CoachBriefScheduler.coachMasterEnabled,
+                                 ready: coach?.isConfigured ?? false,
+                                 consent: coach?.dataConsent ?? false)
+            replyHandler(Self.json(info), nil)
+        case "openCoach":
+            router?.openCoach()
+            replyHandler("true", nil)
+        case "coach":
+            guard let state = request.state,
+                  let question = try? JSONDecoder().decode(CoachQuestion.self, from: Data(state.utf8)) else {
+                replyHandler(nil, "bad request")
+                return
+            }
+            Task { @MainActor in replyHandler(Self.json(await self.coachReply(question)), nil) }
         default:
             replyHandler(nil, "unknown request")
         }
@@ -132,6 +168,32 @@ final class SunsetGymBridge: NSObject, ObservableObject, WKScriptMessageHandlerW
 
     /// iOS may drop a background web page to free memory; show it again instead of a blank tab.
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { webView.reload() }
+
+    // MARK: - Coach
+
+    private static func json<T: Encodable>(_ value: T) -> String {
+        (try? JSONEncoder().encode(value)).map { String(decoding: $0, as: UTF8.self) } ?? "null"
+    }
+
+    private func coachReply(_ question: CoachQuestion) async -> CoachReply {
+        guard let coach else { return CoachReply(error: "off") }
+        let turns = question.messages.map {
+            (role: $0.role == "assistant" ? ChatMessage.Role.assistant : .user, content: $0.content)
+        }
+        do {
+            let text = try await coach.replyForGym(system: question.system, gameContext: question.context,
+                                                   turns: turns)
+            return text.isEmpty ? CoachReply(error: "other") : CoachReply(text: text)
+        } catch let error as AICoachError {
+            switch error {
+            case .noKey: return CoachReply(error: "off")
+            case .badKey: return CoachReply(error: "key")
+            case .rateLimited: return CoachReply(error: "rate")
+            case .network: return CoachReply(error: "net")
+            default: return CoachReply(error: "other")
+            }
+        } catch { return CoachReply(error: "net") }
+    }
 
     // MARK: - Game state (one JSON file beside NOOP's own data)
 

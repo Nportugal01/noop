@@ -30,6 +30,8 @@ input,select,textarea{width:100%;background:#fff;border:2px solid #b9b3cf;paddin
 .bd{transform-origin:160px 400px}.tp{animation:br 3.4s ease-in-out infinite;transform-origin:160px 250px}@keyframes br{50%{transform:scale(1.008,1.014)}}.pump .bd{animation:pu .5s var(--out)}@keyframes pu{35%{transform:scale(1.07,1.05)}}
 #tip{background:#fff;border-radius:18px;padding:12px 14px;font-weight:600;margin:0 0 14px;line-height:1.35;box-shadow:0 6px 18px #17123330}
 .ap{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 6px;background:#ffffffc9;border-radius:28px;padding:14px 8px 10px}.ap button{background:none;padding:0;font-size:13px;display:grid;justify-items:center;gap:5px;line-height:1.2}.ap i{position:relative;width:58px;height:58px;border-radius:17px;background:var(--c);display:grid;place-items:center;box-shadow:inset 0 -5px #1712331f}.ap svg{width:34px}.ap svg,.app header svg,.dn svg{fill:none;stroke:var(--ink);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}.ap em{position:absolute;top:-6px;right:-7px;min-width:24px;height:24px;border-radius:12px;background:#d6134f;color:#fff;font:800 13px/24px Archivo,sans-serif;text-align:center;padding:0 5px}
+#tip{width:100%;text-align:left;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;min-height:62px}#tip i{width:42px;height:42px;border-radius:13px;background:#ff9a5a;display:grid;place-items:center}#tip svg{width:26px;fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}#tip>svg{width:20px}
+#co-l{display:grid;gap:10px}.say{max-width:88%;padding:12px 15px;border-radius:20px;background:var(--soft);white-space:pre-line;overflow-wrap:anywhere}.say{scroll-margin-top:90px}.say.me{background:var(--ink);color:#fff;justify-self:end}.act{border:2px solid var(--ink);border-radius:20px;padding:14px 15px}.act p{margin:2px 0 0}.act button{width:100%;margin-top:12px}#co-w{margin:12px 0 0}#co-q button{padding:11px 15px;font-size:15px}#co-l+#co-w+h2{margin-top:26px}#co-x{margin-top:4px}#co-n{margin-bottom:16px}
 #msg{position:fixed;top:10px;left:50%;transform:translateX(-50%);width:min(408px,calc(100% - 24px));background:var(--ink);color:#fff;border-radius:18px;padding:13px 16px;font-weight:650;z-index:9;box-shadow:0 8px 24px #17123359}#msg.hit{background:#ffcf3d;color:var(--ink);animation:dr .28s var(--out)}@keyframes dr{from{transform:translate(-50%,-24px);opacity:0}}
 </style>
 <div id="msg" role="status">Daten werden geladen …</div>
@@ -39,7 +41,7 @@ input,select,textarea{width:100%;background:#fff;border:2px solid #b9b3cf;paddin
 <g id="wt"></g></svg>
 <div class="lv"><span id="lvl" aria-label="Gesamtlevel">1</span><div><div class="row"><b id="rank">Rookie</b></div><div class="bar" style="margin:6px 0 4px"><i id="ring"></i></div><div id="xp"></div></div></div>
 <div class="pl"><div id="hl"></div><button id="fig" aria-label="Figur anspannen"></button><div id="hr"></div></div>
-<p id="tip"></p><nav class="ap" aria-label="Apps"><button data-v="training" style="--c:#ff7aa8"><i><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 9v14M9 6v20M9 16h14M23 6v20M27 9v14"/></svg><em id="n-training" hidden></em></i>Training</button><button data-v="missionen" style="--c:#ffb13d"><i><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 28V5M8 6h17l-5 6 5 6H8"/></svg><em id="n-missionen" hidden></em></i>Missionen</button><button data-v="werte" style="--c:#3fd6c8"><i><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 26v-8M16 26V6M25 26V13"/></svg><em id="n-werte" hidden></em></i>Werte</button><button data-v="tag" style="--c:#7cc4ff"><i><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M26 19A11 11 0 1 1 14 6a9 9 0 0 0 12 13z"/></svg><em id="n-tag" hidden></em></i>Mein Tag</button><button data-v="koerper" style="--c:#ffd93b"><i><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 11h24v10H4zM9 11v4M14 11v6M19 11v4M24 11v6"/></svg><em id="n-koerper" hidden></em></i>Körper</button><button data-v="boss" style="--c:#ff7d5c"><i><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="18" r="10"/><path d="M16 18v-5M13 4h6M16 4v4M24 9l2-2"/></svg><em id="n-boss" hidden></em></i>Bosskampf</button><button data-v="health" style="--c:#9be05f"><i><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4v15M10 13l6 6 6-6M5 22v5h22v-5"/></svg><em id="n-health" hidden></em></i>NOOP</button><button data-v="verlauf" style="--c:#c3b0ff"><i><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 24l8-9 6 5 10-13M21 7h7v7"/></svg><em id="n-verlauf" hidden></em></i>Verlauf</button></nav></section>
+<button id="tip" data-v="coach"><i><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="19" r="8"/><path d="M12 11h16v6h-8M12 19h.1M21 4v3M27 5l-2 2"/></svg></i><span><b>Coach</b><br><span id="tipt"></span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><nav class="ap" aria-label="Apps"><button data-v="training" style="--c:#ff7aa8"><i><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 9v14M9 6v20M9 16h14M23 6v20M27 9v14"/></svg><em id="n-training" hidden></em></i>Training</button><button data-v="missionen" style="--c:#ffb13d"><i><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 28V5M8 6h17l-5 6 5 6H8"/></svg><em id="n-missionen" hidden></em></i>Missionen</button><button data-v="werte" style="--c:#3fd6c8"><i><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 26v-8M16 26V6M25 26V13"/></svg><em id="n-werte" hidden></em></i>Werte</button><button data-v="tag" style="--c:#7cc4ff"><i><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M26 19A11 11 0 1 1 14 6a9 9 0 0 0 12 13z"/></svg><em id="n-tag" hidden></em></i>Mein Tag</button><button data-v="koerper" style="--c:#ffd93b"><i><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 11h24v10H4zM9 11v4M14 11v6M19 11v4M24 11v6"/></svg><em id="n-koerper" hidden></em></i>Körper</button><button data-v="boss" style="--c:#ff7d5c"><i><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="18" r="10"/><path d="M16 18v-5M13 4h6M16 4v4M24 9l2-2"/></svg><em id="n-boss" hidden></em></i>Bosskampf</button><button data-v="health" style="--c:#9be05f"><i><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4v15M10 13l6 6 6-6M5 22v5h22v-5"/></svg><em id="n-health" hidden></em></i>NOOP</button><button data-v="verlauf" style="--c:#c3b0ff"><i><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 24l8-9 6 5 10-13M21 7h7v7"/></svg><em id="n-verlauf" hidden></em></i>Verlauf</button></nav></section>
 <style>
 .app{min-height:100dvh;background:#fff}.app.op{animation:op .24s var(--out)}@keyframes op{from{transform:scale(.95);opacity:0}}
 .app>header{position:sticky;top:0;z-index:4;background:var(--c);display:grid;grid-template-columns:46px 1fr 34px;gap:12px;align-items:center;padding:14px 18px 14px 12px}.app header button{background:#ffffff8c;padding:0;display:grid;place-items:center;border-radius:15px}.app header button svg{width:24px}.app h1{font-size:29px}
@@ -56,7 +58,7 @@ dialog{border:0;border-radius:30px;background:#ffcf3d;color:var(--ink);text-alig
 </style>
 <section id="training" class="app" style="--c:#ff7aa8" hidden><header><button data-v="home" aria-label="Zurück zum Startbildschirm"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Training</h1><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 9v14M9 6v20M9 16h14M23 6v20M27 9v14"/></svg></header><div class="in"><div class="dn"><button data-step="-1" aria-label="Tag zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b class="day">Heute</b><button data-step="1" aria-label="Tag vor"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><h2>Krafttraining</h2><form id="fs" class="one"><div class="chips"><label><input type="radio" id="sm0" name="sm" value="Push" checked><span>Push</span></label><label><input type="radio" id="sm1" name="sm" value="Pull"><span>Pull</span></label><label><input type="radio" id="sm2" name="sm" value="Beine"><span>Beine</span></label><label><input type="radio" id="sm3" name="sm" value="Oberkörper"><span>Oberkörper</span></label><label><input type="radio" id="sm4" name="sm" value="Ganzkörper"><span>Ganzkörper</span></label></div><div class="st"><button type="button" data-inc="s-n" data-by="-1" aria-label="Weniger">−</button><label>Arbeitssätze<input id="s-n" type="number" inputmode="numeric" min="1" max="40" value="14" required></label><button type="button" data-inc="s-n" data-by="1" aria-label="Mehr">+</button></div><label class="c"><input id="s-p" type="checkbox">Neuer Bestwert geschafft</label><button class="go">Kraft eintragen</button></form><h2>Ausdauer, doppelte XP</h2><form id="fc" class="one"><div class="chips"><label><input type="radio" id="ct0" name="ct" value="Velo" checked><span>Velo</span></label><label><input type="radio" id="ct1" name="ct" value="Laufen"><span>Laufen</span></label><label><input type="radio" id="ct2" name="ct" value="Rudern"><span>Rudern</span></label><label><input type="radio" id="ct3" name="ct" value="Crosstrainer"><span>Crosstrainer</span></label><label><input type="radio" id="ct4" name="ct" value="Zügig gehen"><span>Zügig gehen</span></label><label><input type="radio" id="ct5" name="ct" value="Fussball"><span>Fussball</span></label><label><input type="radio" id="ct6" name="ct" value="Schwimmen"><span>Schwimmen</span></label></div><div class="st"><button type="button" data-inc="c-m" data-by="-5" aria-label="Weniger">−</button><label>Minuten<input id="c-m" type="number" inputmode="numeric" min="5" max="300" value="20" required></label><button type="button" data-inc="c-m" data-by="5" aria-label="Mehr">+</button></div><div class="chips"><label><input type="radio" id="cz0" name="cz" value="1" checked><span>Locker, ich kann reden</span></label><label><input type="radio" id="cz1" name="cz" value="2"><span>Hart oder Intervalle</span></label></div><button class="go">Ausdauer eintragen</button></form><h2>An diesem Tag</h2><div id="log"></div></div></section>
 <section id="missionen" class="app" style="--c:#ffb13d" hidden><header><button data-v="home" aria-label="Zurück zum Startbildschirm"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Missionen</h1><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 28V5M8 6h17l-5 6 5 6H8"/></svg></header><div class="in"><p>Jede geschaffte Mission gibt 100 XP für Disziplin. Jeden Montag geht es neu los.</p><div id="miss"></div></div></section>
-<section id="werte" class="app" style="--c:#3fd6c8" hidden><header><button data-v="home" aria-label="Zurück zum Startbildschirm"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Werte</h1><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 26v-8M16 26V6M25 26V13"/></svg></header><div class="in"><div id="stats"></div><h2>Ränge für echte Ergebnisse</h2><p>Hier zählt nur, was dein Körper erreicht, von der ersten Messung bis zu deinem Ziel.</p><div id="ranks"></div><h2>Ausrüstung</h2><div id="gear"></div><details><summary>So gibt es XP</summary><p>Kraft: 60 pro Training, 4 pro Satz bis 20 Sätze, 30 für einen Bestwert. Ausdauer: 3 pro lockere Minute, 6 pro harte, höchstens 240 am Tag. Schlaf ab 7 Stunden: 50, ab 6 Stunden: 25. Feste Zeit: 20. Ruhetag: 30. Schritte: 5 pro 1000, höchstens 60. Protein: 30. Messen: 40, einmal pro Woche. Jede geschaffte Wochenmission: 100.</p><p>Nach zwei Wochen ohne Kraft oder Ausdauer verliert dieser Wert pro weitere Woche 60 XP. Bei «Krank oder Ferien» geht nichts verloren.</p></details></div></section>
+<section id="werte" class="app" style="--c:#3fd6c8" hidden><header><button data-v="home" aria-label="Zurück zum Startbildschirm"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Werte</h1><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 26v-8M16 26V6M25 26V13"/></svg></header><div class="in"><div id="stats"></div><h2>Ränge für echte Ergebnisse</h2><p>Hier zählt nur, was dein Körper erreicht, von der ersten Messung bis zu deinem Ziel.</p><div id="ranks"></div><h2>Ausrüstung</h2><div id="gear"></div><details><summary>So gibt es XP</summary><p>Kraft: 60 pro Training, 4 pro Satz bis 20 Sätze, 30 für einen Bestwert. Ausdauer: 3 pro lockere Minute, 6 pro harte, höchstens 240 am Tag. Schlaf ab 7 Stunden: 50, ab 6 Stunden: 25. Feste Zeit: 20. Ruhetag: 30. Schritte: 5 pro 1000, höchstens 60. Protein: 30. Messen: 40, einmal pro Woche. Jede geschaffte Wochenmission: 100. Auftrag vom Coach: 40.</p><p>Nach zwei Wochen ohne Kraft oder Ausdauer verliert dieser Wert pro weitere Woche 60 XP. Bei «Krank oder Ferien» geht nichts verloren.</p></details></div></section>
 <section id="tag" class="app" style="--c:#7cc4ff" hidden><header><button data-v="home" aria-label="Zurück zum Startbildschirm"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Mein Tag</h1><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M26 19A11 11 0 1 1 14 6a9 9 0 0 0 12 13z"/></svg></header><div class="in"><div class="dn"><button data-step="-1" aria-label="Tag zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b class="day">Heute</b><button data-step="1" aria-label="Tag vor"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><form id="fd"><label>Schlaf (Stunden)<input id="d-sleep" type="number" inputmode="decimal" step="0.1" min="0" max="16"></label><label>Schritte<input id="d-steps" type="number" inputmode="numeric" min="0" max="100000"></label><label>Erholung laut WHOOP/NOOP (%)<input id="d-rec" type="number" inputmode="numeric" min="0" max="100"></label>
 <label class="c"><input id="d-protein" type="checkbox">Proteinziel erreicht</label><label class="c"><input id="d-bed" type="checkbox">Zur festen Zeit im Bett</label><label class="c"><input id="d-rest" type="checkbox">Ruhetag</label><label class="c"><input id="d-pause" type="checkbox">Krank oder Ferien</label><button class="go all">Tageswerte speichern</button></form></div></section>
 <section id="koerper" class="app" style="--c:#ffd93b" hidden><header><button data-v="home" aria-label="Zurück zum Startbildschirm"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Körper</h1><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 11h24v10H4zM9 11v4M14 11v6M19 11v4M24 11v6"/></svg></header><div class="in"><div id="body"></div><h2>Neue Messung</h2><form id="fm"><label>Gewicht (kg)<input id="m-w" type="number" inputmode="decimal" step="0.1" min="35" max="250"></label><label>Bauch auf Nabelhöhe (cm)<input id="m-b" type="number" inputmode="decimal" step="0.5" min="50" max="200"></label><label>Hals (cm)<input id="m-n" type="number" inputmode="decimal" step="0.5" min="25" max="65"></label><label id="hipl" hidden>Hüfte (cm)<input id="m-hip" type="number" inputmode="decimal" step="0.5" min="60" max="200"></label><label>VO2max aus WHOOP<input id="m-vo" type="number" inputmode="decimal" step="0.1" min="15" max="90"></label><label class="all">Kniebeuge, Bankdrücken und Kreuzheben zusammen (kg)<input id="m-s" type="number" inputmode="decimal" step="0.5" min="20" max="1200"></label><button class="go all">Messung speichern</button></form><p class="dim">Morgens vor dem Essen messen, Band locker anlegen. Leere Felder sind in Ordnung.</p><h2>Profil und Ziel</h2><form id="fp"><label>Alter<input id="p-age" type="number" inputmode="numeric" min="14" max="99" required></label><label>Grösse (cm)<input id="p-h" type="number" inputmode="decimal" min="130" max="220" required></label><label>Formel für<select id="p-sex"><option value="m">Mann<option value="f">Frau</select></label><label>Ziel Fettanteil (%)<input id="p-bf" type="number" inputmode="decimal" step="0.5" min="8" max="40" value="12" required></label><label class="all">Ziel VO2max (leer: 15 % über Start)<input id="p-vo" type="number" inputmode="decimal" step="0.1" min="20" max="80"></label><button class="go all">Profil speichern</button></form><h2>Vergleichsfotos</h2><p class="dim">Gleiches Licht, gleiche Haltung, alle 4 Wochen. Die Fotos liegen nur in diesem Browser. Löschst du die Browserdaten, sind sie weg, also behalte das Original.</p><label>Foto wählen<input id="ph" type="file" accept="image/*"></label><div id="photos" class="ph"></div></div></section>
@@ -64,6 +66,7 @@ dialog{border:0;border-radius:30px;background:#ffcf3d;color:var(--ink);text-alig
 <section id="health" class="app" style="--c:#9be05f" hidden><header><button data-v="home" aria-label="Zurück zum Startbildschirm"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>NOOP</h1><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4v15M10 13l6 6 6-6M5 22v5h22v-5"/></svg></header><div class="in"><div class="nat"><h2>Mit NOOP verbunden</h2><p>Schlaf, Erholung, Schritte, Trainings und VO2max kommen automatisch aus NOOP, sobald dein WHOOP synchronisiert ist.</p><p id="n-st" role="status" style="font-weight:650"></p><button id="n-go" class="go">Jetzt abgleichen</button><p class="dim" style="margin-top:12px">Im Kraftlogbuch von NOOP erfasste Sätze und Bestwerte zählen mit. Halsumfang, Protein und Fotos trägst du weiter hier ein.</p></div><div class="web"><h2>Werte aus Apple Health</h2><p>Öffne am iPhone die App Health, tippe oben rechts auf dein Profilbild und ganz unten auf «Alle Gesundheitsdaten exportieren». Sichere die Datei in «Dateien» und wähle sie hier aus.</p><form id="fh"><label>Zeitraum<select id="h-r"><option value="7">Letzte 7 Tage<option value="28" selected>Letzte 28 Tage<option value="90">Letzte 90 Tage</select></label><label>Exportdatei (ZIP oder XML)<input id="h-f" type="file" accept=".zip,.xml,application/zip,text/xml,application/xml" required></label><button class="go all">Werte heraussuchen</button></form><div id="h-out" role="status" style="margin-top:14px"></div><button id="h-ok" class="go" hidden>Werte übernehmen</button> <button id="h-un" hidden>Import rückgängig machen</button>
 <p class="dim" style="margin-top:10px">Die Datei bleibt auf deinem Gerät. Gespeichert werden nur Schlaf, Schritte, Trainings, Gewicht, Bauchumfang, Fettanteil und VO2max pro Tag. Was du selbst eingetragen hast, bleibt stehen.</p></div><h2>Spielstand umziehen</h2><p>Kopiere deinen Spielstand in der einen App und füge ihn in der anderen ein. Vorhandene Tage bleiben erhalten, nur fehlende kommen dazu.</p><button id="t-c" style="width:100%">Spielstand kopieren</button><label style="margin-top:14px">Spielstand einfügen<textarea id="t-in" rows="3" autocomplete="off" spellcheck="false"></textarea></label><button id="t-go" style="width:100%;margin-top:8px">Spielstand übernehmen</button><p id="t-st" role="status" style="margin-top:10px"></p></div></section>
 <section id="verlauf" class="app" style="--c:#c3b0ff" hidden><header><button data-v="home" aria-label="Zurück zum Startbildschirm"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Verlauf</h1><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 24l8-9 6 5 10-13M21 7h7v7"/></svg></header><div class="in"><h2>XP pro Woche</h2><div id="weeks"></div><h2>Messungen</h2><div id="ml"></div><h2>Letzte Tage</h2><div id="dl"></div></div></section>
+<section id="coach" class="app" style="--c:#ff9a5a" hidden><header><button data-v="home" aria-label="Zurück zum Startbildschirm"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Coach</h1><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="19" r="8"/><path d="M12 11h16v6h-8M12 19h.1M21 4v3M27 5l-2 2"/></svg></header><div class="in"><div id="co-l" role="log" aria-label="Gespräch mit dem Coach"></div><p id="co-w" role="status" class="dim" hidden></p><h2>Schnell eingreifen</h2><div id="co-q" class="chips"></div><h2>Frag den Coach</h2><div id="co-n" hidden><p id="co-nt"></p><button id="co-o" style="width:100%" hidden>Coach in NOOP einrichten</button></div><form id="fk" class="one"><label>Deine Nachricht<textarea id="co-i" rows="3" maxlength="1000" required placeholder="Heute 15 Sätze Push und 20 Minuten Velo"></textarea></label><button class="go">Senden</button></form><p class="dim">Der Coach schlägt vor, du entscheidest. Geändert wird erst etwas, wenn du «Übernehmen» tippst. Er ersetzt keine ärztliche Beratung.</p><button id="co-x" hidden>Gespräch löschen</button></div></section>
 </main>
 <dialog id="up"><h2>Level Up</h2><div id="upf"></div><p id="upt" style="margin:0;font-weight:700"></p><b id="upn"></b><p id="upg"></p><button id="upx">Weiter</button></dialog>
 <script>// Spielregeln: XP, Level, Missionen, Ränge. Reine Funktionen ohne Seite oder Datenbank.
@@ -97,12 +100,21 @@ const G = (() => {
       str: trained ? 60 + sets * 4 + (s.some(x => x.p) ? 30 : 0) : 0,
       body: d.protein ? 30 : 0,
       rec: (d.sleep >= 7 ? 50 : d.sleep >= 6 ? 25 : 0) + (d.bed ? 20 : 0) + (d.rest && !trained ? 30 : 0),
-      day: Math.min(60, Math.floor((d.steps || 0) / 1000) * 5)
+      day: Math.min(60, Math.floor((d.steps || 0) / 1000) * 5),
+      dis: taskDone(d) ? 40 : 0
     };
   }
-  function week(days, k, start) {
-    const m = mon(k), no = start ? Math.max(1, Math.floor(diff(mon(start), m) / 7) + 1) : 1;
-    const longMin = no <= 4 ? 30 : 45, goal = no <= 4 ? 110 : no <= 8 ? 130 : 150;
+  // Auftrag des Coaches für einen Tag: { a: Art, g: Menge, t: Text }
+  const taskNow = d => { const t = d.task; return !t ? 0 : t.a === 'kraft' ? ((d.strength || []).some(x => !x.n) ? t.g : (d.strength || []).reduce((a, x) => a + x.n, 0)) : t.a === 'ausdauer' ? (d.cardio || []).reduce((a, c) => a + c.m, 0) : t.a === 'schritte' ? d.steps || 0 : d.protein ? 1 : 0; };
+  const taskDone = d => !!d.task && taskNow(d) >= d.task.g;
+  // Wochenziele: nach Plan, oder so, wie der Coach sie ab einer Woche gesetzt hat
+  function plan(prof, k) {
+    const m = mon(k), start = prof?.start, no = start ? Math.max(1, Math.floor(diff(mon(start), m) / 7) + 1) : 1;
+    const own = (prof?.plans || []).filter(p => p.from <= m).pop();
+    return { no, s: own?.s ?? 4, f: own?.f ?? 4, longMin: own?.longMin ?? (no <= 4 ? 30 : 45), goal: own?.goal ?? (no <= 4 ? 110 : no <= 8 ? 130 : 150) };
+  }
+  function week(days, k, prof) {
+    const m = mon(k), plan_ = plan(prof, k), { no, longMin, goal } = plan_;
     let s = 0, f = 0, l = 0, eq = 0, pause = false;
     for (let i = 0; i < 7; i++) {
       const d = days[add(m, i)]; if (!d) continue;
@@ -112,7 +124,7 @@ const G = (() => {
       if (!st && min >= longMin) l++;
       eq += eqMin(d); if (d.pause) pause = true;
     }
-    return { m, no, s, f, l, eq, goal, longMin, pause, done: (s >= 4) + (f >= 4) + (l >= 1) + (eq >= goal) };
+    return { m, no, s, f, l, eq, goal, longMin, pause, plan: plan_, done: (s >= plan_.s) + (f >= plan_.f) + (l >= 1) + (eq >= goal) };
   }
   // Umfangformel der US-Marine, metrisch
   function bf(x, p) {
@@ -140,7 +152,7 @@ const G = (() => {
             if (meas[k].boss) { put('end', 200); got.end += 200; }
           }
         }
-        const w = week(days, m, prof?.start); put('dis', w.done * 100);
+        const w = week(days, m, prof); put('dis', w.done * 100);
         if (add(m, 6) < today) for (const a of ['end', 'str']) {
           if (got[a] || w.pause) idle[a] = 0;
           else if (++idle[a] > 2) xp[a] = Math.max(0, xp[a] - 60);
@@ -172,7 +184,7 @@ const G = (() => {
     const boss = units < 8 ? { open: false, why: `Sammle zuerst 8 Ausdauereinheiten als Grundlage. Du hast ${units}.` } : left > 0 ? { open: false, why: `Der nächste Kampf ist in ${left} Tagen möglich.` } : { open: true };
     return { xp: t, by: xp, lv, total: level(t, 150, 18, 100), weeks, ranks, bf: teen || !fat.length ? null : fat[fat.length - 1], fast, boss };
   }
-  return { ATTR, key, date, add, diff, mon, level, title, dayXp, week, bf, cooper, calc };
+  return { ATTR, key, date, add, diff, mon, level, title, dayXp, taskNow, taskDone, plan, week, bf, cooper, calc };
 })();
 if (typeof module !== 'undefined') module.exports = G;
 </script><script>// Liest den Apple-Health-Export (ZIP oder XML) im Browser und macht daraus Tageswerte. Nichts wird hochgeladen.
@@ -378,9 +390,122 @@ const N = (() => {
     const wk = {}; for (const k of Object.keys(days).sort()) if (k < today && !days[k].strength && !days[k].cardio && (days[k].sleep || days[k].steps)) { const m = G.mon(k); if ((wk[m] = (wk[m] || 0) + 1) <= 3) days[k].rest = true; }
     return { days, meas, nameless };
   }
-  return { on: !!port, load: () => call('load'), save: s => call('save', JSON.stringify(s)), fetch: () => call('noop'), copy: t => call('copy', t), convert };
+  return { on: !!port, load: () => call('load'), save: s => call('save', JSON.stringify(s)), fetch: () => call('noop'), copy: t => call('copy', t), coachInfo: () => call('coachInfo'), coach: x => call('coach', JSON.stringify(x)), openCoach: () => call('openCoach'), convert };
 })();
 if (typeof module !== 'undefined') module.exports = N;
+</script><script>// Coach: Regeln für schnelle Antworten, Prüfung der Vorschläge und Text für die KI. Ohne Seite oder Datenbank.
+// Ein Vorschlag ändert nie selbst etwas. Erst «Übernehmen» in der Seite schreibt ihn.
+const C = (() => {
+  const num = (v, a, b, step = 1) => typeof v === 'number' && isFinite(v) ? Math.round(Math.min(b, Math.max(a, v)) / step) * step : null;
+  const txt = (v, n) => typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, n) : '';
+  const fmt = k => G.date(k).toLocaleDateString('de-CH', { weekday: 'long', day: 'numeric', month: 'numeric' });
+  const TASK = { kraft: [4, 30, 'Sätze'], ausdauer: [10, 120, 'Min. Ausdauer'], schritte: [3000, 20000, 'Schritte'], protein: [1, 1, ''] };
+  const MUS = ['Push', 'Pull', 'Beine', 'Oberkörper', 'Ganzkörper'];
+  const taskText = t => t.a === 'protein' ? 'Proteinziel erreichen' : `${t.g.toLocaleString('de-CH')} ${TASK[t.a][2]}`;
+
+  // Macht aus einem Vorschlag eine geprüfte Änderung { label, col, id, val } oder null.
+  function change(x, S, today) {
+    if (!x || typeof x !== 'object') return null;
+    const d0 = structuredClone(S.days[today] || {});
+    if (x.typ === 'ziele') {
+      if (!S.prof) return null;
+      const o = G.plan(S.prof, today), s = num(x.kraft, 2, 6) ?? o.s;
+      const n = { from: G.mon(today), s, f: Math.min(s, num(x.cardio_nach_kraft, 1, 6) ?? o.f), goal: num(x.minuten, 60, 300, 5) ?? o.goal, longMin: num(x.lang, 20, 90, 5) ?? o.longMin };
+      const diff = [['s', 'Krafttrainings'], ['f', 'mal Ausdauer nach Kraft'], ['goal', 'Ausdauerminuten'], ['longMin', 'Minuten lange Einheit']].filter(([k]) => n[k] !== o[k]);
+      if (!diff.length) return null;
+      return { label: 'Wochenziele ändern', lines: diff.map(([k, t]) => `${t}: ${o[k]} auf ${n[k]}`), col: 'game', id: 'profile', val: { ...S.prof, plans: [...(S.prof.plans || []).filter(p => p.from !== n.from), n].sort((a, b) => a.from < b.from ? -1 : 1) } };
+    }
+    if (x.typ === 'auftrag') {
+      const T = Object.hasOwn(TASK, x.art) && TASK[x.art]; if (!T) return null;
+      const g = x.art === 'protein' ? 1 : num(x.menge, T[0], T[1], x.art === 'schritte' ? 500 : 1); if (g == null) return null;
+      const t = { a: x.art, g, t: txt(x.text, 90) }; if (!t.t) t.t = taskText(t);
+      if (d0.task && G.taskDone(d0)) return null;
+      return { label: 'Auftrag für heute, 40 XP', lines: [t.t, ...(t.t === taskText(t) || t.t.includes(t.g) ? [] : ['Zählt ab: ' + taskText(t)])], col: 'days', id: today, val: { ...d0, task: t } };
+    }
+    if (x.typ === 'pause') {
+      if (!!x.an === !!d0.pause) return null;
+      return { label: x.an ? 'Heute als Pause eintragen' : 'Pause beenden', lines: [x.an ? 'Deine Level verlieren diese Woche nichts.' : 'Ab heute zählt alles wieder normal.'], col: 'days', id: today, val: { ...d0, pause: !!x.an } };
+    }
+    if (x.typ === 'eintrag') {
+      const k = x.tag || today; if (!/^\d{4}-\d\d-\d\d$/.test(k) || k > today || k < G.add(today, -7)) return null;
+      const d = structuredClone(S.days[k] || {}), L = [];
+      if (x.art === 'kraft') { const n = num(x.saetze, 1, 40); if (n == null) return null; const m = MUS.includes(x.muskel) ? x.muskel : 'Krafttraining'; (d.strength ??= []).push({ m, n, p: x.bestwert === true }); L.push(`${m}, ${n} Sätze${x.bestwert === true ? ', neuer Bestwert' : ''}`); }
+      else if (x.art === 'ausdauer') { const m = num(x.minuten, 5, 300); if (m == null) return null; const t = txt(x.sport, 30) || 'Ausdauer', z = x.hart === true ? 2 : 1; (d.cardio ??= []).push({ t, m, z }); L.push(`${t}, ${m} Min. ${z === 2 ? 'hart' : 'locker'}`); }
+      else if (x.art === 'tag') {
+        const sl = num(x.schlaf, 0, 16, 0.1), st = num(x.schritte, 0, 100000);
+        if (sl != null) { d.sleep = Math.round(sl * 10) / 10; L.push(`Schlaf: ${d.sleep.toLocaleString('de-CH')} Stunden`); } if (st != null) { d.steps = st; L.push(`Schritte: ${st.toLocaleString('de-CH')}`); }
+        for (const [a, b, c] of [['protein', 'protein', 'Proteinziel'], ['bett', 'bed', 'Zur festen Zeit im Bett'], ['ruhetag', 'rest', 'Ruhetag']]) if (typeof x[a] === 'boolean' && x[a] !== !!d[b]) { d[b] = x[a]; L.push(`${c}: ${x[a] ? 'ja' : 'nein'}`); }
+      }
+      if (!L.length) return null;
+      return { label: k === today ? 'Heute eintragen' : `Eintragen für ${fmt(k)}`, lines: L, col: 'days', id: k, val: d };
+    }
+    return null;
+  }
+
+  const QUICK = [['heute', 'Was mache ich heute?'], ['zeit', 'Ich habe wenig Zeit'], ['muede', 'Ich bin müde'], ['krank', 'Ich bin krank'], ['weniger', 'Die Ziele sind zu hart'], ['mehr', 'Ich will mehr']];
+  const nextMus = (S, today) => { for (let i = 1; i < 15; i++) for (const x of S.days[G.add(today, -i)]?.strength || []) { const j = ['Push', 'Pull', 'Beine'].indexOf(x.m); if (j >= 0) return ['Push', 'Pull', 'Beine'][(j + 1) % 3]; } return ''; };
+  // Antworten ohne KI, aus Erholung, Wochenstand und den letzten Tagen
+  function quick(id, S, today) {
+    const d = S.days[today] || {}, w = G.week(S.days, today, S.prof), y = S.days[G.add(today, -1)] || {}, y2 = S.days[G.add(today, -2)] || {};
+    const st = !!d.strength?.length, min = (d.cardio || []).reduce((a, c) => a + c.m, 0), low = d.rec != null && d.rec < 34, mid = d.rec != null && d.rec < 67, mus = nextMus(S, today);
+    const rest = { typ: 'eintrag', art: 'tag', ruhetag: true }, job = (art, menge, text) => ({ typ: 'auftrag', art, menge, text });
+    const no = text => ({ text, acts: [] });
+    if (id === 'krank') return d.pause ? no('Deine Pause ist schon eingetragen. Erhol dich gut. Bei Fieber oder Brustschmerzen nicht trainieren, sondern ärztlich abklären.') : { text: 'Dann ist heute kein Training dran. Ich trage dir eine Pause ein, damit du keine XP verlierst. Mit Fieber oder Schmerzen in der Brust bitte ärztlich abklären.', acts: [{ typ: 'pause', an: true }] };
+    if (id === 'muede') return st ? no('Du hast heute schon trainiert, das reicht. Geh früh ins Bett: 7 Stunden Schlaf geben morgen 50 XP.') : { text: `${d.rec != null ? `Deine Erholung liegt bei ${d.rec} %. ` : ''}Nimm heute einen Ruhetag. Muskeln wachsen in der Pause, und er gibt 30 XP.`, acts: [rest] };
+    if (id === 'zeit') return st ? { text: 'Kraft ist erledigt. Häng nur noch 10 Minuten locker an, mehr braucht es heute nicht.', acts: [job('ausdauer', min + 10, 'Noch 10 Minuten locker anhängen')] } : low ? { text: `Deine Erholung ist mit ${d.rec} % tief. Lass das Training aus und geh 15 Minuten spazieren.`, acts: [rest] } : { text: 'Dann kurz und gut: 8 Arbeitssätze mit grossen Übungen, etwa 30 Minuten. Besser als ausfallen lassen.', acts: [job('kraft', 8, `Kurztraining${mus ? ' ' + mus : ''}: 8 Arbeitssätze`)] };
+    if (id === 'weniger' || id === 'mehr') {
+      if (!S.prof) return no('Speichere zuerst in der App «Körper» dein Profil. Danach kann ich deine Ziele anpassen.');
+      const o = G.plan(S.prof, today), up = id === 'mehr';
+      if (up && low) return no(`Heute nicht: Deine Erholung liegt bei ${d.rec} %. Frag mich nochmals, wenn sie wieder über 66 % ist.`);
+      return { text: up ? 'Gern, aber in kleinen Schritten: rund 10 % mehr Ausdauerminuten. Die vier Krafttrainings bleiben, damit du dich erholst.' : 'Kein Problem. Ziele, die du schaffst, bringen dich weiter als solche, die du auslässt. Ich senke sie ab dieser Woche.', acts: [up ? { typ: 'ziele', minuten: Math.round(o.goal * 1.1 / 5) * 5, lang: o.longMin + 5 } : { typ: 'ziele', kraft: Math.max(2, o.s - 1), cardio_nach_kraft: Math.max(1, o.f - 1), minuten: Math.round(o.goal * .8 / 5) * 5, lang: o.longMin - 5 }] };
+    }
+    if (d.pause) return { text: 'Heute ist Pause eingetragen. Wenn du wieder fit bist, beende sie und starte locker.', acts: [{ typ: 'pause', an: false }] };
+    if (st && min >= 20) return no('Kraft und Ausdauer sind erledigt. Jetzt zählen Protein und Schlaf.');
+    if (st) return { text: `Kraft ist erledigt. Häng noch ${20 - min} Minuten lockere Ausdauer an, du solltest dabei reden können.`, acts: [job('ausdauer', 20, 'Lockere Ausdauer nach dem Krafttraining, total 20 Minuten')] };
+    if (low) return { text: `Deine Erholung liegt bei ${d.rec} %. Heute ist ein Ruhetag die bessere Wahl.`, acts: [rest] };
+    if (y.strength?.length && y2.strength?.length && mid) return !w.l ? { text: 'Zwei Krafttage am Stück und mittlere Erholung: heute passt die lange, lockere Ausdauer.', acts: [job('ausdauer', w.longMin, `${w.longMin} Minuten lockere Ausdauer`)] } : { text: 'Zwei Krafttage am Stück und mittlere Erholung: Mach heute Pause, morgen wieder Kraft.', acts: [rest] };
+    if (w.s < w.plan.s) return { text: `Heute Kraft${mus ? ', und zwar ' + mus : ''}. Das wäre Training ${w.s + 1} von ${w.plan.s} diese Woche. ${mid ? 'Deine Erholung ist mittel, also saubere Technik statt Bestwerte.' : d.rec != null ? `Mit ${d.rec} % Erholung darfst du dich steigern.` : 'Steigere dich nur, wenn du dich frisch fühlst.'}`, acts: [job('kraft', mid ? 12 : 16, `${mus || 'Krafttraining'}: ${mid ? 12 : 16} Arbeitssätze`)] };
+    if (!w.l) return { text: 'Die Krafttrainings dieser Woche sind geschafft. Es fehlt noch die lange Ausdauereinheit.', acts: [job('ausdauer', w.longMin, `${w.longMin} Minuten lockere Ausdauer`)] };
+    return { text: 'Diese Woche ist alles Wichtige geschafft. Heute darfst du dich erholen.', acts: d.rest ? [] : [rest] };
+  }
+
+  const SYSTEM = `Du bist der Coach in «Sunset Gym», einem Fitness-Spiel für eine einzelne Person. Antworte auf Deutsch in Schweizer Schreibweise (ss statt ß), per du, freundlich und direkt, höchstens 90 Wörter, ohne Überschriften und Tabellen.
+Ziel der Person: mehr Muskeln, weniger Fett, bessere Ausdauer. Stütze dich auf die Werte im Kontext und nenne sie. Fehlt ein Wert, sag das und erfinde nichts. Erholung unter 34 %: Ruhe oder ganz locker. 34 bis 66 %: kontrolliert. Ab 67 %: steigern erlaubt. Ausdauerumfang höchstens um etwa 10 % pro Woche erhöhen.
+Du stellst keine Diagnosen. Bei Brustschmerzen, Schwindel, Ohnmacht oder starken Schmerzen: Training stoppen und ärztlich abklären. Nenne keine Kalorienvorgaben und hilf nicht bei Crash-Diäten, Entwässern, langem Fasten oder Dopingmitteln. Klingt etwas nach Essstörung oder Selbstverletzung, lass Training und Zahlen weg, geh darauf ein und rate zu einer Fachperson.
+Du kannst Änderungen im Spiel vorschlagen. Die Person bestätigt jede mit «Übernehmen», also schreib nie, du hättest schon etwas geändert. Nur wenn eine Änderung passt, häng ganz am Schluss genau eine Zeile an: AKTIONEN: [ ... ] mit höchstens 3 Objekten als gültiges JSON. Erlaubt sind:
+{"typ":"auftrag","art":"kraft|ausdauer|schritte|protein","menge":Zahl,"text":"kurz"} für heute, menge ist Sätze (4-30), Minuten (10-120) oder Schritte (3000-20000)
+{"typ":"ziele","kraft":2-6,"cardio_nach_kraft":1-6,"minuten":60-300,"lang":20-90} Wochenziele, nur die Felder, die sich ändern
+{"typ":"eintrag","tag":"JJJJ-MM-TT","art":"kraft","muskel":"Push|Pull|Beine|Oberkörper|Ganzkörper","saetze":Zahl,"bestwert":false}
+{"typ":"eintrag","tag":"JJJJ-MM-TT","art":"ausdauer","sport":"Velo","minuten":Zahl,"hart":false}
+{"typ":"eintrag","tag":"JJJJ-MM-TT","art":"tag","schlaf":Stunden,"schritte":Zahl,"protein":true,"bett":true,"ruhetag":true}
+{"typ":"pause","an":true} bei Krankheit oder Ferien
+Trag nur ein, was die Person wirklich gemacht hat und was noch nicht im Kontext steht. Fehlt dafür eine Zahl, frag nach.`;
+  function context(S, today) {
+    const r = G.calc(S.days, S.meas, S.prof, today), w = G.week(S.days, today, S.prof), L = [`Heute: ${fmt(today)} (${today}).`];
+    L.push(`Gesamtlevel ${r.total.lv}, ${r.xp} XP. Level: ${G.ATTR.map(([a, n]) => `${n} ${r.lv[a].lv}`).join(', ')}.`);
+    L.push(`Diese Woche: Kraft ${w.s}/${w.plan.s}, 20 Min. Ausdauer nach Kraft ${w.f}/${w.plan.f}, lange Einheit ab ${w.longMin} Min. ${w.l}/1, Ausdauerminuten (harte doppelt) ${w.eq}/${w.goal}.`);
+    if (S.prof) L.push(`Profil: ${S.prof.age} Jahre, ${S.prof.h} cm, ${S.prof.sex === 'f' ? 'Frau' : 'Mann'}${S.prof.age >= 18 ? `, Ziel Fettanteil ${S.prof.bf} %` : ''}.`);
+    for (const x of r.ranks) if (x.cur != null) L.push(`${x.n}: ${Math.round(x.cur * 10) / 10}${x.u}, Start ${Math.round(x.start * 10) / 10}, Ziel ${Math.round(x.goal * 10) / 10}.`);
+    L.push('Letzte 14 Tage (nicht aufgeführt heisst nicht erfasst):');
+    for (let i = 0; i < 14; i++) {
+      const k = G.add(today, -i), d = S.days[k]; if (!d) continue;
+      const p = [...(d.strength || []).map(x => `Kraft ${x.m} ${x.n ? x.n + ' Sätze' : (x.min || '?') + ' Min.'}${x.p ? ' Bestwert' : ''}`), ...(d.cardio || []).map(x => `${x.t} ${x.m} Min. ${x.z === 2 ? 'hart' : 'locker'}`)];
+      if (d.rec != null) p.push(`Erholung ${d.rec} %`); if (d.sleep != null) p.push(`Schlaf ${d.sleep} h`); if (d.steps != null) p.push(`${d.steps} Schritte`);
+      if (d.protein) p.push('Protein ok'); if (d.rest) p.push('Ruhetag'); if (d.pause) p.push('Pause'); if (d.task) p.push(`Auftrag «${d.task.t}» ${G.taskDone(d) ? 'geschafft' : 'offen'}`);
+      if (p.length) L.push(`${k}: ${p.join(', ')}`);
+    }
+    return L.join('\n');
+  }
+  // Trennt den Antworttext von der Zeile mit den Vorschlägen
+  function parse(s) {
+    const i = s.search(/\**AKTIONEN\**\s*:/); if (i < 0) return { text: s.trim(), acts: [] };
+    const t = s.slice(i), a = t.indexOf('['), b = t.lastIndexOf(']'); let acts = [];
+    try { const x = JSON.parse(t.slice(a, b + 1)); if (Array.isArray(x)) acts = x.slice(0, 3); } catch { }
+    return { text: s.slice(0, i).replace(/[`\s]+(json)?\s*$/, '').trim(), acts };
+  }
+  return { QUICK, SYSTEM, change, quick, context, parse, taskText };
+})();
+if (typeof module !== 'undefined') module.exports = C;
 </script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),num=i=>$(i).value===''?null:+$(i).value;
@@ -397,13 +522,13 @@ function render(){
  const tk=G.key(new Date()),td=S.days[tk]||{},lk=JSON.stringify([look(r),td.rec,td.rest]);if(lk!==drawn){drawn=lk;$('fig').innerHTML=F.svg({...look(r),tired:td.rec!=null&&td.rec<34,rest:!!td.rest});
   const pl=1+Math.floor(r.lv.str.lv/4);$('wt').innerHTML=`<path d="M52 478h296" stroke="#5d5878" stroke-width="7"/>`+Array.from({length:pl},(_,i)=>{const h=62-i*7;return[66+i*13,322-i*13].map(x=>`<rect x="${x}" y="${478-h/2}" width="11" height="${h}" rx="3" fill="${['#171233','#ff4f8b','#0f93a8'][i%3]}"/>`).join('')}).join('')}
  const hud=ids=>ids.map(id=>{const a=A.find(x=>x[0]===id),l=r.lv[id];return`<div class="m" style="--k:${a[2]}">${a[1]}<b>${l.lv}</b><div class="bar"><i style="width:${l.p*100}%"></i></div></div>`}).join('');$('hl').innerHTML=hud(['str','end','body']);$('hr').innerHTML=hud(['rec','day','dis']);
- const w=G.week(S.days,tk,S.prof?.start),open=4-w.done;$('n-missionen').textContent=open;$('n-missionen').hidden=!open||!ready;$('n-boss').textContent='!';$('n-boss').hidden=!r.boss.open;
- $('miss').innerHTML=bar('Krafttraining',w.s,4)+bar('20 Min. Ausdauer nach dem Krafttraining',w.f,4)+bar(`Lange Ausdauereinheit ab ${w.longMin} Min.`,w.l,1)+bar('Ausdauerminuten, harte zählen doppelt',w.eq,w.goal)+(w.no>=9?'<p class="dim">Ab jetzt darf die lange Einheit Intervalle enthalten, zum Beispiel 4-mal 4 Minuten hart.</p>':'');
+ const w=G.week(S.days,tk,S.prof),open=4-w.done;$('n-missionen').textContent=open;$('n-missionen').hidden=!open||!ready;$('n-boss').textContent='!';$('n-boss').hidden=!r.boss.open;
+ $('miss').innerHTML=(td.task?`<h2>Auftrag vom Coach</h2>${bar(esc(td.task.t),G.taskNow(td),td.task.g)}<p class="dim" style="margin-top:8px">Gilt heute und gibt 40 XP für Disziplin.</p><h2>Diese Woche</h2>`:'')+bar('Krafttraining',w.s,w.plan.s)+bar('20 Min. Ausdauer nach dem Krafttraining',w.f,w.plan.f)+bar(`Lange Ausdauereinheit ab ${w.longMin} Min.`,w.l,1)+bar('Ausdauerminuten, harte zählen doppelt',w.eq,w.goal)+(w.no>=9?'<p class="dim">Ab jetzt darf die lange Einheit Intervalle enthalten, zum Beispiel 4-mal 4 Minuten hart.</p>':'');
  const it=[...(d.strength||[]).map((x,i)=>['strength',i,x.imp?`${esc(x.m)}, ${x.n?+x.n+' Sätze':+x.min+' Min.'}${x.p?', Bestwert':''} aus ${SRC}`:`${esc(x.m)}, ${+x.n} Sätze${x.p?', Bestwert':''}`]),...(d.cardio||[]).map((x,i)=>['cardio',i,`${esc(x.t)}, ${+x.m} Min. ${x.z==2?'hart':'locker'}${x.imp?' aus '+SRC:''}`])];
  const gx=Object.values(G.dayXp(d)).reduce((a,b)=>a+b,0);
  $('log').innerHTML=(it.length?it.map(x=>`<div class="row it"><span>${x[2]}</span><button data-del="${x[0]}" data-i="${x[1]}">Löschen</button></div>`).join(''):'<p>Noch kein Training eingetragen.</p>')+`<p style="margin-top:10px"><b class="big">${gx} XP</b></p>`;
  const legs=(td.strength||[]).some(x=>x.m==='Beine');
- $('tip').textContent=!S.prof&&ready?'Trag zuerst in der App «Körper» dein Profil und eine erste Messung ein. Danach startet dein Spiel.':td.pause?'Pause eingetragen. Deine Level bleiben erhalten.':td.rec!=null&&td.rec<34?'Deine Erholung ist tief. Ein Ruhetag bringt heute XP und ist die klügere Wahl.':td.strength?.length&&!td.cardio?.length?(legs?'Nach Beinen passen 20 Minuten lockeres Velo am besten.':'Jetzt noch 20 Minuten lockere Ausdauer anhängen.'):!w.l&&w.s>=2?`Diese Woche fehlt noch deine lange Ausdauereinheit mit ${w.longMin} Minuten.`:open?`Noch ${open} ${open===1?'Mission':'Missionen'} offen diese Woche.`:'Alle Missionen geschafft. Geniess die Erholung.';
+ $('tipt').textContent=!S.prof&&ready?'Trag zuerst in der App «Körper» dein Profil und eine erste Messung ein. Danach startet dein Spiel.':td.pause?'Pause eingetragen. Deine Level bleiben erhalten.':td.rec!=null&&td.rec<34?'Deine Erholung ist tief. Ein Ruhetag bringt heute XP und ist die klügere Wahl.':td.task&&!G.taskDone(td)?'Auftrag: '+td.task.t:td.strength?.length&&!td.cardio?.length?(legs?'Nach Beinen passen 20 Minuten lockeres Velo am besten.':'Jetzt noch 20 Minuten lockere Ausdauer anhängen.'):!w.l&&w.s>=2?`Diese Woche fehlt noch deine lange Ausdauereinheit mit ${w.longMin} Minuten.`:open?`Noch ${open} ${open===1?'Mission':'Missionen'} offen diese Woche.`:'Alle Missionen geschafft. Geniess die Erholung.';
  $('stats').innerHTML=A.map(([id,n,c,what])=>{const l=r.lv[id];return`<div class="sx" style="--k:${c}"><div class="row"><h3>${n}</h3><span><b class="big">${l.lv}</b> / 20</span></div><div class="seg">${Array.from({length:20},(_,i)=>`<i class="${i<l.lv?'on':''}"></i>`).join('')}</div><p class="dim">${what}. ${l.max?'Maximum erreicht.':'Noch '+l.need+' XP bis Level '+(l.lv+1)+'.'}</p></div>`}).join('');
  $('ranks').innerHTML=r.ranks.map(x=>`<div class="sx"><div class="row"><h3>${x.n}</h3><b class="pill">${x.rank||'Noch offen'}</b></div>${x.cur==null?'<p class="dim">Trag in der App «Körper» eine Messung ein.</p>':`<p style="margin:4px 0"><b class="big">${f1(x.cur)}${x.u}</b> Start ${f1(x.start)}, Ziel ${f1(x.goal)}</p><div class="bar"><i style="width:${x.p*100}%;--k:#ffb13d"></i></div>`}</div>`).join('');
  $('body').innerHTML=r.bf==null?'':`<p><b class="big">${f1(r.bf)} %</b> geschätzter Fettanteil. Umfangformel und Waage liegen oft einige Prozentpunkte daneben, darum zählt der Trend.</p>`+(r.fast?'<p style="background:#ffd93b;border-radius:14px;padding:12px 14px;font-weight:650">Du verlierst mehr als 1 % Gewicht pro Woche. Iss etwas mehr, sonst kostet es dich Muskeln.</p>':'');
@@ -414,7 +539,7 @@ function render(){
  if(filled!==k&&ready){filled=k;for(const i of['sleep','steps','rec'])$('d-'+i).value=d[i]??'';for(const i of['protein','bed','rest','pause'])$('d-'+i).checked=!!d[i]}
  document.querySelectorAll('form .go').forEach(b=>{if(b.form.id!=='fb')b.disabled=!ready});
  $('h-un').hidden=!ready||!H.undo(S).length;
- return r}
+ coDraw();return r}
 function level(r){if(old){const u=r.total.lv>old.total.lv?['Gesamtlevel',r.total.lv]:A.map(a=>r.lv[a[0]].lv>old.lv[a[0]].lv&&[a[1],r.lv[a[0]].lv]).find(Boolean),dx=r.xp-old.xp;if(dx>0)say('+'+dx.toLocaleString('de-CH')+' XP',true);if(u){const g=F.got(old.total.lv,r.total.lv),n=F.next(r.total.lv);$('upt').textContent=u[0];$('upn').textContent=u[1];$('upf').innerHTML=F.svg(look(r));$('upg').textContent=g.length?'Freigeschaltet: '+g.join(', '):n?`${n[1]} gibt es ab Gesamtlevel ${n[0]}.`:'';$('up').showModal()}}old=r}
 const keep=async()=>{if(N.on)await N.save(S);else localStorage.setItem('sg',JSON.stringify(S))};
 async function put(col,id,val){if(!ready||busy)return false;busy=true;const m=col==='game'?null:S[col],b=m?m[id]:S.prof;
@@ -425,10 +550,10 @@ const day=()=>structuredClone(S.days[cur()]||{}),on=(f,h)=>$(f).addEventListener
 on('fs',async()=>{const d=day();(d.strength??=[]).push({m:pick('sm'),n:num('s-n'),p:$('s-p').checked});if(await put('days',cur(),d))$('s-p').checked=false});
 on('fc',()=>{const d=day();(d.cardio??=[]).push({t:pick('ct'),m:num('c-m'),z:+pick('cz')});put('days',cur(),d)});
 on('fd',()=>{const d=day();for(const i of['sleep','steps','rec']){const v=num('d-'+i);if(v==null)delete d[i];else d[i]=v}for(const i of['protein','bed','rest','pause'])d[i]=$('d-'+i).checked;put('days',cur(),d)});
-on('fp',()=>{const sex=$('p-sex').value,min=sex==='f'?18:8;if(num('p-bf')<min){say(`Unter ${min} % Fettanteil wird es ungesund. Wähle ein höheres Ziel.`);return}put('game','profile',{age:num('p-age'),h:num('p-h'),sex,bf:num('p-bf'),vo:num('p-vo'),start:S.prof?.start||G.key(new Date())})});
+on('fp',()=>{const sex=$('p-sex').value,min=sex==='f'?18:8;if(num('p-bf')<min){say(`Unter ${min} % Fettanteil wird es ungesund. Wähle ein höheres Ziel.`);return}put('game','profile',{...(S.prof||{}),age:num('p-age'),h:num('p-h'),sex,bf:num('p-bf'),vo:num('p-vo'),start:S.prof?.start||G.key(new Date())})});
 on('fm',async()=>{const k=G.key(new Date()),x={...(S.meas[k]||{})};let any=0;for(const[i,n]of[['m-w','w'],['m-b','b'],['m-n','n'],['m-hip','hip'],['m-vo','vo'],['m-s','s']]){const v=num(i);if(v!=null){x[n]=v;any=1}}if(!any){say('Trag mindestens einen Wert ein.');return}if(await put('meas',k,x))$('fm').reset()});
 on('fb',async()=>{const k=G.key(new Date()),m=num('b-m');if(await put('meas',k,{...(S.meas[k]||{}),boss:m,vo:Math.round(G.cooper(m)*10)/10}))$('fb').reset()});
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.del){const d=day();d[b.dataset.del].splice(+b.dataset.i,1);put('days',cur(),d)}if(b.dataset.dm)put('meas',b.dataset.dm,null);if(b.dataset.step){const n=off+ +b.dataset.step;if(n<=0){off=n;render()}}if(b.dataset.inc){const e=$(b.dataset.inc);e.value=Math.min(+e.max,Math.max(+e.min,(+e.value||0)+ +b.dataset.by));e.dispatchEvent(new Event('input',{bubbles:true}))}if(b.id==='fig'){b.classList.remove('pump');void b.offsetWidth;b.classList.add('pump')}if(b.dataset.v){const was=document.querySelector('main>section:not([hidden])')?.id;show(b.dataset.v,true);try{history.replaceState(null,'','#'+b.dataset.v)}catch{}scrollTo(0,0);(b.dataset.v==='home'?document.querySelector(`.ap [data-v="${was}"]`):document.querySelector(`#${b.dataset.v} header button`))?.focus({preventScroll:true})}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.del){const d=day();d[b.dataset.del].splice(+b.dataset.i,1);put('days',cur(),d)}if(b.dataset.dm)put('meas',b.dataset.dm,null);if(b.dataset.step){const n=off+ +b.dataset.step;if(n<=0){off=n;render()}}if(b.dataset.inc){const e=$(b.dataset.inc);e.value=Math.min(+e.max,Math.max(+e.min,(+e.value||0)+ +b.dataset.by));e.dispatchEvent(new Event('input',{bubbles:true}))}if(b.id==='fig'){b.classList.remove('pump');void b.offsetWidth;b.classList.add('pump')}if(b.dataset.v){const was=document.querySelector('main>section:not([hidden])')?.id;show(b.dataset.v,true);try{history.replaceState(null,'','#'+b.dataset.v)}catch{}scrollTo(0,0);(b.dataset.v==='home'?document.querySelector(`#home [data-v="${was}"]`):document.querySelector(`#${b.dataset.v} header button`))?.focus({preventScroll:true})}});
 $('upx').onclick=()=>$('up').close();
 const hip=()=>$('hipl').hidden=$('p-sex').value!=='f';$('p-sex').onchange=hip;
 function show(v,an){const all=[...document.querySelectorAll('main>section')];if(!all.some(s=>s.id===v))v='home';if(v==='home'&&off){off=0;render()}all.forEach(s=>{s.hidden=s.id!==v;s.classList.toggle('op',!!an&&s.id===v)})}
@@ -443,6 +568,42 @@ async function start(){render();
  const err=()=>{ready=false;render();say('Die Verbindung zu deinen Daten ist abgebrochen. Lade die Seite neu.')};
  for(const c of['days','meas'])db.collection(c).limit(1000).onSnapshot(s=>{S[c]=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));got(c,s.metadata.fromCache)},err);
  db.doc('game/profile').onSnapshot(s=>{S.prof=s.exists?s.data():null;got('prof',s.metadata.fromCache)},err)}
+// Coach: schnelle Regeln ohne KI, freie Fragen über Claude (Web) oder den eigenen Schlüssel in NOOP (App)
+const CO={log:[],ai:null,info:null,busy:false},esT=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^[-*] /gm,'• ');
+try{const l=JSON.parse(localStorage.getItem('sg-coach')||'[]');if(Array.isArray(l))CO.log=l.filter(x=>x&&typeof x.t==='string')}catch{}
+const coKeep=()=>{CO.log=CO.log.slice(-24);try{localStorage.setItem('sg-coach',JSON.stringify(CO.log.map(({r,t})=>({r,t}))))}catch{}};
+function coDraw(down){
+ if(!CO.log.length)$('co-l').innerHTML='<div class="say">Hoi, ich bin dein Coach. Ich kenne deine Werte und kann Aufträge geben, Ziele anpassen und für dich eintragen.</div>';
+ else $('co-l').innerHTML=CO.log.map((m,i)=>`<div class="say ${m.r==='user'?'me':''}">${esT(m.t)}</div>`+(m.acts||[]).map((a,j)=>`<div class="act"><b>${esc(a.label)}</b>${a.lines.map(l=>`<p>${esc(l)}</p>`).join('')}<button class="${a.undo?'':'go'}" data-act="${i},${j}" ${a.off||!ready?'disabled':''}>${a.off?esc(a.off):a.undo?'Rückgängig machen':'Übernehmen'}</button></div>`).join('')).join('');
+ $('co-x').hidden=!CO.log.length||CO.busy;$('co-w').hidden=!CO.busy;$('co-w').textContent=CO.busy?'Der Coach denkt nach …':'';
+ $('co-q').querySelectorAll('button').forEach(b=>b.disabled=CO.busy||!ready);$('fk').querySelector('.go').disabled=CO.busy||!ready;
+ if(down){const e=$('co-l').lastElementChild,u=[...$('co-l').querySelectorAll('.me')].pop()||e;u?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}
+function coAdd(q,a){const k=G.key(new Date()),acts=(a.acts||[]).map(x=>{const c=C.change(x,S,k);return c&&{x,label:c.label,lines:c.lines}}).filter(Boolean);if(q)CO.log.push({r:'user',t:q});CO.log.push({r:'assistant',t:a.text||'Hier ist mein Vorschlag.',acts});coKeep();coDraw(true)}
+const coGet=(c,id)=>c==='game'?S.prof:S[c][id]??null,coSort=v=>Array.isArray(v)?v.map(coSort):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,coSort(v[k])])):v,coSame=(a,b)=>JSON.stringify(coSort(a))===JSON.stringify(coSort(b));
+async function coAct(i,j){const a=CO.log[i]?.acts?.[j];if(!a||a.off)return;
+ if(a.undo){const u=a.undo;if(!coSame(coGet(u.col,u.id),u.now)){a.off='Inzwischen geändert';a.undo=null;coDraw();return}filled='';if(await put(u.col,u.id,u.was)){a.undo=null;a.off='Rückgängig gemacht'}coDraw();return}
+ // Beim Tippen neu prüfen, damit nichts überschrieben wird, was seither dazukam
+ const c=C.change(a.x,S,G.key(new Date()));if(!c){a.off='Nicht mehr nötig';coDraw();return}
+ const was=structuredClone(coGet(c.col,c.id));filled='';if(await put(c.col,c.id,c.val))a.undo={col:c.col,id:c.id,was,now:structuredClone(coGet(c.col,c.id))};coDraw()}
+$('co-q').innerHTML=C.QUICK.map(([id,n])=>`<button data-q="${id}">${n}</button>`).join('');
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.q)coAdd(b.textContent,C.quick(b.dataset.q,S,G.key(new Date())));if(b.dataset.act)coAct(...b.dataset.act.split(',').map(Number));if(b.dataset.v==='coach')coInfo()});
+$('co-x').onclick=()=>{CO.log=[];coKeep();coDraw()};
+$('co-o').onclick=()=>N.openCoach().catch(()=>{});
+async function coInfo(){
+ if(N.on){try{CO.info=await N.coachInfo()}catch(e){console.error(e);CO.info={ready:false,on:true}}CO.ai=CO.info.ready&&CO.info.on}
+ else if(window.claude?.use&&!CO.ai)CO.ai=await claude.use('sample').catch(()=>null);
+ const t=CO.ai?(N.on&&!CO.info.consent?'Der Coach sieht deine Werte noch nicht. Erlaube es im Coach von NOOP, dann antwortet er passend zu dir.':''):N.on?(CO.info.on?'Die Knöpfe oben gehen immer und kosten nichts. Für freie Fragen braucht der Coach deinen eigenen API-Schlüssel, zum Beispiel von Anthropic oder OpenAI. Der Anbieter verrechnet dir jede Frage.':'Der Coach ist in den Einstellungen von NOOP ausgeschaltet. Schalte ihn dort ein, um frei zu fragen.'):'Freie Fragen gehen hier gerade nicht. Die Knöpfe oben funktionieren trotzdem.';
+ $('co-nt').textContent=t;$('co-n').hidden=!t;$('co-o').hidden=!N.on||!CO.info.on||!t;$('fk').hidden=!CO.ai}
+const ERR={key:'Der Anbieter hat deinen API-Schlüssel abgelehnt. Prüfe ihn im Coach von NOOP.',rate:'Gerade sind es zu viele Anfragen. Warte kurz und sende nochmals.',net:'Keine Verbindung zum Coach. Prüfe das Internet und sende nochmals.',off:'Der Coach ist in NOOP nicht eingerichtet.'};
+on('fk',async()=>{const q=$('co-i').value.trim();if(!q||CO.busy||!ready||!CO.ai)return;
+ const k=G.key(new Date()),h=CO.log.slice(-8).map(m=>({role:m.r,content:m.t}));while(h[0]?.role==='assistant')h.shift();
+ CO.log.push({r:'user',t:q});CO.busy=true;$('co-i').value='';coDraw(true);
+ try{const msgs=[...h,{role:'user',content:q}],ctx=C.context(S,k);let t;
+  if(N.on){const a=await N.coach({system:C.SYSTEM,context:ctx,messages:msgs});if(a.error)throw{code:a.error};t=a.text}
+  else t=(await CO.ai([{role:'user',content:C.SYSTEM+'\n\nKONTEXT\n'+ctx},{role:'assistant',content:'Verstanden.'},...msgs],{cache:false,modelTier:'default'})).text;
+  CO.busy=false;coAdd('',C.parse(t||''))}
+ catch(e){console.error(e);CO.busy=false;CO.log.pop();if(!$('co-i').value)$('co-i').value=q;const c=e?.code;coDraw();$('co-w').hidden=false;$('co-w').textContent=c==='not_granted'?'Du hast Claude für diese Seite nicht erlaubt. Die Knöpfe oben gehen weiterhin.':ERR[c==='rate_limited'?'rate':c]||'Das hat nicht geklappt. Sende die Nachricht nochmals.'}});
+coInfo();
 start();
 let pdb;const pop=()=>pdb??=new Promise((y,n)=>{const q=indexedDB.open('sg-photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('p',{keyPath:'id'});q.onsuccess=()=>y(q.result);q.onerror=()=>n(q.error)}),tx=async(m,f)=>{const o=(await pop()).transaction('p',m).objectStore('p'),q=f(o);return new Promise((y,n)=>{q.onsuccess=()=>y(q.result);q.onerror=()=>n(q.error)})};
 async function photos(){try{const a=await tx('readonly',o=>o.getAll()),s=a.length>1?[a[0],a.at(-1)]:a;$('photos').replaceChildren(...s.map((p,i)=>{const d=document.createElement('div'),im=new Image,c=document.createElement('p'),b=document.createElement('button');im.src=p.img;im.alt='Vergleichsfoto';c.textContent=(i?'Neu: ':'Start: ')+new Date(p.id).toLocaleDateString('de-CH');b.textContent='Löschen';b.onclick=async()=>{await tx('readwrite',o=>o.delete(p.id));photos()};d.append(c,im,b);return d}))}catch{$('photos').textContent='Fotos lassen sich in diesem Browser nicht speichern.'}}

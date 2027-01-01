@@ -1042,6 +1042,24 @@ final class AICoachEngine: ObservableObject {
         return lines.joined(separator: "\n")
     }
 
+    /// Sunset Gym fork: answer one question asked on the game's own Coach screen, without touching the
+    /// visible NOOP transcript. Same gates as `send` (master switch, a configured provider), and the
+    /// same data rule: neither NOOP's summary nor the game's own goes along without `dataConsent`.
+    func replyForGym(system: String, gameContext: String,
+                     turns: [(role: ChatMessage.Role, content: String)]) async throws -> String {
+        guard CoachBriefScheduler.coachMasterEnabled, let key = resolvedKey, isConfigured else {
+            throw AICoachError.noKey
+        }
+        guard let first = turns.first else { throw AICoachError.emptyQuestion }
+        let context = dataConsent ? gameContext + "\n\n" + (await buildFullContext()) : noConsentNote
+        var wire = turns
+        wire[0] = (first.role, context + "\n\n---\n\n" + first.content)
+        var reply = ""
+        try await provider.client.stream(key: key, model: model, systemPrompt: system,
+                                         messages: wire, session: session) { reply += $0 }
+        return reply.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     /// Dispatch to the user's chosen provider client.
     private func callProvider(key: String,
                               messages: [(role: ChatMessage.Role, content: String)]) async throws -> String {
