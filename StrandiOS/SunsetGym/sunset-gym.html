@@ -58,7 +58,7 @@ dialog{border:0;border-radius:30px;background:#ffcf3d;color:var(--ink);text-alig
 </style>
 <section id="training" class="app" style="--c:#ff7aa8" hidden><header><button data-v="home" aria-label="Zurück zum Startbildschirm"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Training</h1><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 9v14M9 6v20M9 16h14M23 6v20M27 9v14"/></svg></header><div class="in"><div class="dn"><button data-step="-1" aria-label="Tag zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b class="day">Heute</b><button data-step="1" aria-label="Tag vor"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><h2>Krafttraining</h2><form id="fs" class="one"><div class="chips"><label><input type="radio" id="sm0" name="sm" value="Push" checked><span>Push</span></label><label><input type="radio" id="sm1" name="sm" value="Pull"><span>Pull</span></label><label><input type="radio" id="sm2" name="sm" value="Beine"><span>Beine</span></label><label><input type="radio" id="sm3" name="sm" value="Oberkörper"><span>Oberkörper</span></label><label><input type="radio" id="sm4" name="sm" value="Ganzkörper"><span>Ganzkörper</span></label></div><div class="st"><button type="button" data-inc="s-n" data-by="-1" aria-label="Weniger">−</button><label>Arbeitssätze<input id="s-n" type="number" inputmode="numeric" min="1" max="40" value="14" required></label><button type="button" data-inc="s-n" data-by="1" aria-label="Mehr">+</button></div><label class="c"><input id="s-p" type="checkbox">Neuer Bestwert geschafft</label><button class="go">Kraft eintragen</button></form><h2>Ausdauer, doppelte XP</h2><form id="fc" class="one"><div class="chips"><label><input type="radio" id="ct0" name="ct" value="Velo" checked><span>Velo</span></label><label><input type="radio" id="ct1" name="ct" value="Laufen"><span>Laufen</span></label><label><input type="radio" id="ct2" name="ct" value="Rudern"><span>Rudern</span></label><label><input type="radio" id="ct3" name="ct" value="Crosstrainer"><span>Crosstrainer</span></label><label><input type="radio" id="ct4" name="ct" value="Zügig gehen"><span>Zügig gehen</span></label><label><input type="radio" id="ct5" name="ct" value="Fussball"><span>Fussball</span></label><label><input type="radio" id="ct6" name="ct" value="Schwimmen"><span>Schwimmen</span></label></div><div class="st"><button type="button" data-inc="c-m" data-by="-5" aria-label="Weniger">−</button><label>Minuten<input id="c-m" type="number" inputmode="numeric" min="5" max="300" value="20" required></label><button type="button" data-inc="c-m" data-by="5" aria-label="Mehr">+</button></div><div class="chips"><label><input type="radio" id="cz0" name="cz" value="1" checked><span>Locker, ich kann reden</span></label><label><input type="radio" id="cz1" name="cz" value="2"><span>Hart oder Intervalle</span></label></div><button class="go">Ausdauer eintragen</button></form><h2>An diesem Tag</h2><div id="log"></div></div></section>
 <section id="missionen" class="app" style="--c:#ffb13d" hidden><header><button data-v="home" aria-label="Zurück zum Startbildschirm"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Missionen</h1><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 28V5M8 6h17l-5 6 5 6H8"/></svg></header><div class="in"><p>Jede geschaffte Mission gibt 100 XP für Disziplin. Jeden Montag geht es neu los.</p><div id="miss"></div></div></section>
-<section id="werte" class="app" style="--c:#3fd6c8" hidden><header><button data-v="home" aria-label="Zurück zum Startbildschirm"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Werte</h1><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 26v-8M16 26V6M25 26V13"/></svg></header><div class="in"><div id="stats"></div><h2>Ränge für echte Ergebnisse</h2><p>Hier zählt nur, was dein Körper erreicht, von der ersten Messung bis zu deinem Ziel.</p><div id="ranks"></div><h2>Ausrüstung</h2><div id="gear"></div><details><summary>So gibt es XP</summary><p>Kraft: 60 pro Training, 4 pro Satz bis 20 Sätze, 30 für einen Bestwert. Ausdauer: 3 pro lockere Minute, 6 pro harte, höchstens 240 am Tag. Schlaf ab 7 Stunden: 50, ab 6 Stunden: 25. Feste Zeit: 20. Ruhetag: 30. Schritte: 5 pro 1000, höchstens 60. Protein: 30. Messen: 40, einmal pro Woche. Jede geschaffte Wochenmission: 100. Auftrag vom Coach: 40.</p><p>Nach zwei Wochen ohne Kraft oder Ausdauer verliert dieser Wert pro weitere Woche 60 XP. Bei «Krank oder Ferien» geht nichts verloren.</p></details></div></section>
+<section id="werte" class="app" style="--c:#3fd6c8" hidden><header><button data-v="home" aria-label="Zurück zum Startbildschirm"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Werte</h1><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 26v-8M16 26V6M25 26V13"/></svg></header><div class="in"><div id="stats"></div><h2>Ränge für echte Ergebnisse</h2><p>Hier zählt nur, was dein Körper erreicht, von der ersten Messung bis zu deinem Ziel.</p><div id="ranks"></div><h2>Ausrüstung</h2><div id="gear"></div><details><summary>So gibt es XP</summary><p>Kraft: 60 pro Training, 4 pro Satz bis 20 Sätze, 30 für einen Bestwert. Ausdauer: 3 pro lockere Minute, 6 pro harte, höchstens 240 am Tag. Schlaf ab 7 Stunden: 50, ab 6 Stunden: 25. Feste Zeit: 20. Ruhetag: 30. Schritte: 5 pro 1000, höchstens 60. Protein: 30. Messen: 40, einmal pro Woche. Jede geschaffte Wochenmission: 100. Auftrag vom Coach: 40.</p><p>So verlierst du Level: Schaffst du bei Kraft oder Ausdauer weniger als die Hälfte vom Wochenziel, ist das eine schwache Woche. Die erste kostet nichts. Ab der zweiten hintereinander verliert dieser Wert jede Woche ein Level. Fehlen Kraft und Ausdauer, sinkt auch dein Gesamtlevel, selbst wenn Schlaf und Schritte stimmen. Eine gute Woche setzt das zurück. Bei «Krank oder Ferien» geht nichts verloren. Die Regel gilt ab Montag, 4. Januar 2027.</p></details></div></section>
 <section id="tag" class="app" style="--c:#7cc4ff" hidden><header><button data-v="home" aria-label="Zurück zum Startbildschirm"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Mein Tag</h1><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M26 19A11 11 0 1 1 14 6a9 9 0 0 0 12 13z"/></svg></header><div class="in"><div class="dn"><button data-step="-1" aria-label="Tag zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b class="day">Heute</b><button data-step="1" aria-label="Tag vor"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><form id="fd"><label>Schlaf (Stunden)<input id="d-sleep" type="number" inputmode="decimal" step="0.1" min="0" max="16"></label><label>Schritte<input id="d-steps" type="number" inputmode="numeric" min="0" max="100000"></label><label>Erholung laut WHOOP/NOOP (%)<input id="d-rec" type="number" inputmode="numeric" min="0" max="100"></label>
 <label class="c"><input id="d-protein" type="checkbox">Proteinziel erreicht</label><label class="c"><input id="d-bed" type="checkbox">Zur festen Zeit im Bett</label><label class="c"><input id="d-rest" type="checkbox">Ruhetag</label><label class="c"><input id="d-pause" type="checkbox">Krank oder Ferien</label><button class="go all">Tageswerte speichern</button></form></div></section>
 <section id="koerper" class="app" style="--c:#ffd93b" hidden><header><button data-v="home" aria-label="Zurück zum Startbildschirm"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Körper</h1><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 11h24v10H4zM9 11v4M14 11v6M19 11v4M24 11v6"/></svg></header><div class="in"><div id="body"></div><h2>Neue Messung</h2><form id="fm"><label>Gewicht (kg)<input id="m-w" type="number" inputmode="decimal" step="0.1" min="35" max="250"></label><label>Bauch auf Nabelhöhe (cm)<input id="m-b" type="number" inputmode="decimal" step="0.5" min="50" max="200"></label><label>Hals (cm)<input id="m-n" type="number" inputmode="decimal" step="0.5" min="25" max="65"></label><label id="hipl" hidden>Hüfte (cm)<input id="m-hip" type="number" inputmode="decimal" step="0.5" min="60" max="200"></label><label>VO2max aus WHOOP<input id="m-vo" type="number" inputmode="decimal" step="0.1" min="15" max="90"></label><label class="all">Kniebeuge, Bankdrücken und Kreuzheben zusammen (kg)<input id="m-s" type="number" inputmode="decimal" step="0.5" min="20" max="1200"></label><button class="go all">Messung speichern</button></form><p class="dim">Morgens vor dem Essen messen, Band locker anlegen. Leere Felder sind in Ordnung.</p><h2>Profil und Ziel</h2><form id="fp"><label>Alter<input id="p-age" type="number" inputmode="numeric" min="14" max="99" required></label><label>Grösse (cm)<input id="p-h" type="number" inputmode="decimal" min="130" max="220" required></label><label>Formel für<select id="p-sex"><option value="m">Mann<option value="f">Frau</select></label><label>Ziel Fettanteil (%)<input id="p-bf" type="number" inputmode="decimal" step="0.5" min="8" max="40" value="12" required></label><label class="all">Ziel VO2max (leer: 15 % über Start)<input id="p-vo" type="number" inputmode="decimal" step="0.1" min="20" max="80"></label><button class="go all">Profil speichern</button></form><h2>Vergleichsfotos</h2><p class="dim">Gleiches Licht, gleiche Haltung, alle 4 Wochen. <span class="web">Die Fotos liegen nur in diesem Browser. Löschst du die Browserdaten, sind sie weg, also behalte das Original.</span><span class="nat">Die Fotos liegen nur auf deinem iPhone. Wähle in der App «NOOP» einen Ordner, damit sie auch gesichert werden.</span></p><label>Foto wählen<input id="ph" type="file" accept="image/*"></label><div id="photos" class="ph"></div></div></section>
@@ -68,7 +68,7 @@ dialog{border:0;border-radius:30px;background:#ffcf3d;color:var(--ink);text-alig
 <section id="verlauf" class="app" style="--c:#c3b0ff" hidden><header><button data-v="home" aria-label="Zurück zum Startbildschirm"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Verlauf</h1><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 24l8-9 6 5 10-13M21 7h7v7"/></svg></header><div class="in"><h2>XP pro Woche</h2><div id="weeks"></div><h2>Messungen</h2><div id="ml"></div><h2>Letzte Tage</h2><div id="dl"></div></div></section>
 <section id="coach" class="app" style="--c:#ff9a5a" hidden><header><button data-v="home" aria-label="Zurück zum Startbildschirm"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Coach</h1><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="19" r="8"/><path d="M12 11h16v6h-8M12 19h.1M21 4v3M27 5l-2 2"/></svg></header><div class="in"><div id="co-l" role="log" aria-label="Gespräch mit dem Coach"></div><p id="co-w" role="status" class="dim" hidden></p><h2>Schnell eingreifen</h2><div id="co-q" class="chips"></div><h2>Frag den Coach</h2><div id="co-n" hidden><p id="co-nt"></p><button id="co-o" style="width:100%" hidden>Coach in NOOP einrichten</button></div><form id="fk" class="one"><label>Deine Nachricht<textarea id="co-i" rows="3" maxlength="1000" required placeholder="Heute 15 Sätze Push und 20 Minuten Velo"></textarea></label><button class="go">Senden</button></form><p class="dim">Der Coach schlägt vor, du entscheidest. Geändert wird erst etwas, wenn du «Übernehmen» tippst. Er ersetzt keine ärztliche Beratung.</p><button id="co-x" hidden>Gespräch löschen</button></div></section>
 </main>
-<dialog id="up"><h2>Level Up</h2><div id="upf"></div><p id="upt" style="margin:0;font-weight:700"></p><b id="upn"></b><p id="upg"></p><button id="upx">Weiter</button></dialog>
+<dialog id="up"><h2 id="uph">Level Up</h2><div id="upf"></div><p id="upt" style="margin:0;font-weight:700"></p><b id="upn"></b><p id="upg"></p><button id="upx">Weiter</button></dialog>
 <script>// Spielregeln: XP, Level, Missionen, Ränge. Reine Funktionen ohne Seite oder Datenbank.
 const G = (() => {
   const ATTR = [
@@ -124,7 +124,7 @@ const G = (() => {
       if (!st && min >= longMin) l++;
       eq += eqMin(d); if (d.pause) pause = true;
     }
-    return { m, no, s, f, l, eq, goal, longMin, pause, plan: plan_, done: (s >= plan_.s) + (f >= plan_.f) + (l >= 1) + (eq >= goal) };
+    return { m, no, s, f, l, eq, goal, longMin, pause, plan: plan_, min: { str: Math.ceil(plan_.s / 2), end: Math.ceil(goal / 2) }, done: (s >= plan_.s) + (f >= plan_.f) + (l >= 1) + (eq >= goal) };
   }
   // Umfangformel der US-Marine, metrisch
   function bf(x, p) {
@@ -136,24 +136,47 @@ const G = (() => {
     const v = f ? 495 / (1.29579 - 0.35004 * L(c) + 0.221 * L(p.h)) - 450 : 495 / (1.0324 - 0.19077 * L(c) + 0.15456 * L(p.h)) - 450;
     return v > 2 && v < 65 ? v : null;
   }
+  // Ab dieser Woche (Montag) kosten zwei schwache Wochen hintereinander Level. Frühere Wochen zählen nach der alten Regel.
+  const RULE = '2027-01-04';
+  // Ein Level tiefer, mit gleich weit gefülltem Balken. Level 1 bleibt.
+  const drop = (xp, base = 120, step = 60, max = 20) => {
+    const l = level(xp, base, step, max); if (l.lv < 2) return xp;
+    let c = 0; for (let i = 1; i < l.lv - 1; i++) c += base + step * (i - 1);
+    return c + Math.floor((l.max ? 0 : l.p) * (base + step * (l.lv - 2)));
+  };
   const cooper = m => (m - 504.9) / 44.73;
   function calc(days, meas, prof, today) {
-    const xp = { end: 0, str: 0, body: 0, rec: 0, day: 0, dis: 0 }, weeks = [];
+    const xp = { end: 0, str: 0, body: 0, rec: 0, day: 0, dis: 0 }, weeks = [], drops = [], weak = { end: 0, str: 0 }; let danger = [], cut = 0;
+    // cut: XP, die dem Gesamtlevel in Wochen ohne regelmässiges Training fehlen, auch wenn Schlaf und Schritte weiterlaufen
+    const sumXp = () => Math.max(0, Object.values(xp).reduce((a, b) => a + b, 0) - cut), tlv = x => level(x, 150, 18, 100).lv;
     const mk = Object.keys(meas).sort(), all = [...Object.keys(days), ...mk].filter(k => k <= today).sort();
     if (all.length) {
       let lastM = null, idle = { end: 0, str: 0 };
       for (let m = mon(all[0]); m <= today; m = add(m, 7)) {
-        let sum = 0; const put = (a, n) => { xp[a] += n; sum += n; }, got = { end: 0, str: 0 };
+        const before = sumXp(); let sum = 0; const put = (a, n) => { xp[a] += n; sum += n; }, got = { end: 0, str: 0 }; let boss = false;
         for (let i = 0; i < 7; i++) {
           const k = add(m, i); if (k > today) break;
           if (days[k]) { const x = dayXp(days[k]); for (const a in x) put(a, x[a]); got.end += x.end; got.str += x.str; }
           if (meas[k]) {
             if (!lastM || diff(lastM, k) >= 7) { put('body', 40); lastM = k; }
-            if (meas[k].boss) { put('end', 200); got.end += 200; }
+            if (meas[k].boss) { put('end', 200); got.end += 200; boss = true; }
           }
         }
         const w = week(days, m, prof); put('dis', w.done * 100);
-        if (add(m, 6) < today) for (const a of ['end', 'str']) {
+        // Unter der Hälfte des Wochenziels ist die Woche schwach. Die erste ist gratis, jede weitere kostet ein Level.
+        const have = { str: w.s, end: w.eq }, ok = a => w.pause || have[a] >= w.min[a] || (a === 'end' && boss);
+        if (m >= RULE && !(prof?.start && m <= mon(prof.start))) { for (const a of ['str', 'end']) {
+          if (add(m, 6) >= today) { if (weak[a] && !ok(a) && (level(xp[a], 120, 60, 20).lv > 1 || weak.str && weak.end && !ok('str') && !ok('end') && tlv(sumXp()) > 1)) danger.push({ a, have: have[a], min: w.min[a] }); }
+          else if (ok(a)) weak[a] = 0;
+          else if (++weak[a] > 1) {
+            const from = level(xp[a], 120, 60, 20).lv; if (from > 1) { xp[a] = drop(xp[a]); drops.push({ k: m, a, lv: from - 1 }); }
+          }
+        }
+          // Kraft und Ausdauer fehlen beide: Das Gesamtlevel sinkt mindestens um eins
+          if (add(m, 6) < today && weak.str > 1 && weak.end > 1 && tlv(before) > 1) {
+            cut += Math.max(0, sumXp() - drop(before, 150, 18, 100)); drops.push({ k: m, a: 'tot', lv: tlv(sumXp()) });
+          }
+        } else if (add(m, 6) < today) for (const a of ['end', 'str']) {
           if (got[a] || w.pause) idle[a] = 0;
           else if (++idle[a] > 2) xp[a] = Math.max(0, xp[a] - 60);
         }
@@ -161,7 +184,8 @@ const G = (() => {
       }
     }
     const lv = {}; let t = 0;
-    for (const [a] of ATTR) { lv[a] = level(xp[a], 120, 60, 20); t += xp[a]; }
+    for (const [a] of ATTR) { lv[a] = level(xp[a], 120, 60, 20); }
+    t = sumXp();
     const ser = f => mk.map(k => f(meas[k])).filter(v => v != null);
     const rank = (n, u, a, goal) => {
       if (!a.length) return { n, u, cur: null };
@@ -182,7 +206,8 @@ const G = (() => {
     const units = Object.values(days).reduce((a, d) => a + (d.cardio || []).length, 0), lb = mk.filter(k => meas[k].boss).pop();
     const left = lb ? 28 - diff(lb, today) : 0;
     const boss = units < 8 ? { open: false, why: `Sammle zuerst 8 Ausdauereinheiten als Grundlage. Du hast ${units}.` } : left > 0 ? { open: false, why: `Der nächste Kampf ist in ${left} Tagen möglich.` } : { open: true };
-    return { xp: t, by: xp, lv, total: level(t, 150, 18, 100), weeks, ranks, bf: teen || !fat.length ? null : fat[fat.length - 1], fast, boss };
+    const last = add(mon(today), -7);
+    return { lost: drops.filter(x => x.k === last), drops, danger, xp: t, by: xp, lv, total: level(t, 150, 18, 100), weeks, ranks, bf: teen || !fat.length ? null : fat[fat.length - 1], fast, boss };
   }
   return { ATTR, key, date, add, diff, mon, level, title, dayXp, taskNow, taskDone, plan, week, bf, cooper, calc };
 })();
@@ -471,6 +496,7 @@ const C = (() => {
 
   const SYSTEM = `Du bist der Coach in «Sunset Gym», einem Fitness-Spiel für eine einzelne Person. Antworte auf Deutsch in Schweizer Schreibweise (ss statt ß), per du, freundlich und direkt, höchstens 90 Wörter, ohne Überschriften und Tabellen.
 Ziel der Person: mehr Muskeln, weniger Fett, bessere Ausdauer. Stütze dich auf die Werte im Kontext und nenne sie. Fehlt ein Wert, sag das und erfinde nichts. Erholung unter 34 %: Ruhe oder ganz locker. 34 bis 66 %: kontrolliert. Ab 67 %: steigern erlaubt. Ausdauerumfang höchstens um etwa 10 % pro Woche erhöhen.
+Level-Regel: Wer in einer Woche unter der Hälfte des Wochenziels bei Kraft oder Ausdauer bleibt, hat eine schwache Woche. Ab der zweiten hintereinander geht pro Woche ein Level verloren. Sind beide schwach, sinkt auch das Gesamtlevel, selbst wenn Schlaf und Schritte stimmen. Eine eingetragene Pause schützt. Dräng nie zum Training bei Krankheit, Schmerzen oder tiefer Erholung, nur um ein Level zu retten, sondern schlag dann eine Pause vor.
 Du stellst keine Diagnosen. Bei Brustschmerzen, Schwindel, Ohnmacht oder starken Schmerzen: Training stoppen und ärztlich abklären. Nenne keine Kalorienvorgaben und hilf nicht bei Crash-Diäten, Entwässern, langem Fasten oder Dopingmitteln. Klingt etwas nach Essstörung oder Selbstverletzung, lass Training und Zahlen weg, geh darauf ein und rate zu einer Fachperson.
 Du kannst Änderungen im Spiel vorschlagen. Die Person bestätigt jede mit «Übernehmen», also schreib nie, du hättest schon etwas geändert. Nur wenn eine Änderung passt, häng ganz am Schluss genau eine Zeile an: AKTIONEN: [ ... ] mit höchstens 3 Objekten als gültiges JSON. Erlaubt sind:
 {"typ":"auftrag","art":"kraft|ausdauer|schritte|protein","menge":Zahl,"text":"kurz"} für heute, menge ist Sätze (4-30), Minuten (10-120) oder Schritte (3000-20000)
@@ -484,6 +510,8 @@ Trag nur ein, was die Person wirklich gemacht hat und was noch nicht im Kontext 
     const r = G.calc(S.days, S.meas, S.prof, today), w = G.week(S.days, today, S.prof), L = [`Heute: ${fmt(today)} (${today}).`];
     L.push(`Gesamtlevel ${r.total.lv}, ${r.xp} XP. Level: ${G.ATTR.map(([a, n]) => `${n} ${r.lv[a].lv}`).join(', ')}.`);
     L.push(`Diese Woche: Kraft ${w.s}/${w.plan.s}, 20 Min. Ausdauer nach Kraft ${w.f}/${w.plan.f}, lange Einheit ab ${w.longMin} Min. ${w.l}/1, Ausdauerminuten (harte doppelt) ${w.eq}/${w.goal}.`);
+    for (const x of r.danger) L.push(`Achtung: ${x.a === 'str' ? 'Kraft' : 'Ausdauer'} war letzte Woche zu wenig. Ohne mindestens ${x.min} ${x.a === 'str' ? 'Krafttrainings' : 'Ausdauerminuten'} bis Sonntag geht ein Level verloren, bisher ${x.have}.`);
+    for (const x of r.lost) L.push(`Letzte Woche gefallen: ${{ str: 'Kraft', end: 'Ausdauer', tot: 'Gesamtlevel' }[x.a]} auf Level ${x.lv}.`);
     if (S.prof) L.push(`Profil: ${S.prof.age} Jahre, ${S.prof.h} cm, ${S.prof.sex === 'f' ? 'Frau' : 'Mann'}${S.prof.age >= 18 ? `, Ziel Fettanteil ${S.prof.bf} %` : ''}.`);
     for (const x of r.ranks) if (x.cur != null) L.push(`${x.n}: ${Math.round(x.cur * 10) / 10}${x.u}, Start ${Math.round(x.start * 10) / 10}, Ziel ${Math.round(x.goal * 10) / 10}.`);
     L.push('Letzte 14 Tage (nicht aufgeführt heisst nicht erfasst):');
@@ -513,7 +541,7 @@ const SRC=N.on?'NOOP':'Health';if(N.on)document.documentElement.classList.add('n
 const A=G.ATTR,S={days:{},meas:{},prof:null},ok={days:0,meas:0,prof:0};let db=null,ready=false,off=0,old=null,filled='',local=false,busy=false;
 const cur=()=>G.add(G.key(new Date()),off),fmt=k=>G.date(k).toLocaleDateString('de-CH',{weekday:'short',day:'numeric',month:'short'}),f1=x=>(Math.round(x*10)/10).toLocaleString('de-CH');
 let mt;const say=(t,hit)=>{const m=$('msg');clearTimeout(mt);m.className='';if(hit){void m.offsetWidth;m.className='hit'}m.textContent=t||'';m.hidden=!t;if(t&&ready)mt=setTimeout(()=>m.hidden=true,hit?2600:6000)},pick=n=>document.querySelector(`input[name=${n}]:checked`).value;
-const look=r=>({str:r.lv.str.lv,end:r.lv.end.lv,total:r.total.lv});let drawn='';
+const NM={str:'Kraft',end:'Ausdauer',tot:'Gesamtlevel'};const look=r=>({str:r.lv.str.lv,end:r.lv.end.lv,total:r.total.lv});let drawn='';
 const bar=(n,v,g)=>`<div class="ms ${v>=g?'ok':''}"><div class="row"><span>${n}</span><b>${v>=g?'Geschafft':v+' / '+g}</b></div><div class="bar"><i style="width:${Math.min(100,v/g*100)}%"></i></div></div>`;
 function render(){
  const r=G.calc(S.days,S.meas,S.prof,G.key(new Date())),k=cur(),d=S.days[k]||{},t=r.total;
@@ -523,12 +551,13 @@ function render(){
   const pl=1+Math.floor(r.lv.str.lv/4);$('wt').innerHTML=`<path d="M52 478h296" stroke="#5d5878" stroke-width="7"/>`+Array.from({length:pl},(_,i)=>{const h=62-i*7;return[66+i*13,322-i*13].map(x=>`<rect x="${x}" y="${478-h/2}" width="11" height="${h}" rx="3" fill="${['#171233','#ff4f8b','#0f93a8'][i%3]}"/>`).join('')}).join('')}
  const hud=ids=>ids.map(id=>{const a=A.find(x=>x[0]===id),l=r.lv[id];return`<div class="m" style="--k:${a[2]}">${a[1]}<b>${l.lv}</b><div class="bar"><i style="width:${l.p*100}%"></i></div></div>`}).join('');$('hl').innerHTML=hud(['str','end','body']);$('hr').innerHTML=hud(['rec','day','dis']);
  const w=G.week(S.days,tk,S.prof),open=4-w.done;$('n-missionen').textContent=open;$('n-missionen').hidden=!open||!ready;$('n-boss').textContent='!';$('n-boss').hidden=!r.boss.open;
- $('miss').innerHTML=(td.task?`<h2>Auftrag vom Coach</h2>${bar(esc(td.task.t),G.taskNow(td),td.task.g)}<p class="dim" style="margin-top:8px">Gilt heute und gibt 40 XP für Disziplin.</p><h2>Diese Woche</h2>`:'')+bar('Krafttraining',w.s,w.plan.s)+bar('20 Min. Ausdauer nach dem Krafttraining',w.f,w.plan.f)+bar(`Lange Ausdauereinheit ab ${w.longMin} Min.`,w.l,1)+bar('Ausdauerminuten, harte zählen doppelt',w.eq,w.goal)+(w.no>=9?'<p class="dim">Ab jetzt darf die lange Einheit Intervalle enthalten, zum Beispiel 4-mal 4 Minuten hart.</p>':'');
+ $('miss').innerHTML=(td.task?`<h2>Auftrag vom Coach</h2>${bar(esc(td.task.t),G.taskNow(td),td.task.g)}<p class="dim" style="margin-top:8px">Gilt heute und gibt 40 XP für Disziplin.</p><h2>Diese Woche</h2>`:'')+bar('Krafttraining',w.s,w.plan.s)+bar('20 Min. Ausdauer nach dem Krafttraining',w.f,w.plan.f)+bar(`Lange Ausdauereinheit ab ${w.longMin} Min.`,w.l,1)+bar('Ausdauerminuten, harte zählen doppelt',w.eq,w.goal)+(w.no>=9?'<p class="dim">Ab jetzt darf die lange Einheit Intervalle enthalten, zum Beispiel 4-mal 4 Minuten hart.</p>':'')+`<p class="dim">Damit du kein Level verlierst, brauchst du pro Woche mindestens ${w.min.str} ${w.min.str===1?'Krafttraining':'Krafttrainings'} und ${w.min.end} Ausdauerminuten.</p>`;
  const it=[...(d.strength||[]).map((x,i)=>['strength',i,x.imp?`${esc(x.m)}, ${x.n?+x.n+' Sätze':+x.min+' Min.'}${x.p?', Bestwert':''} aus ${SRC}`:`${esc(x.m)}, ${+x.n} Sätze${x.p?', Bestwert':''}`]),...(d.cardio||[]).map((x,i)=>['cardio',i,`${esc(x.t)}, ${+x.m} Min. ${x.z==2?'hart':'locker'}${x.imp?' aus '+SRC:''}`])];
  const gx=Object.values(G.dayXp(d)).reduce((a,b)=>a+b,0);
  $('log').innerHTML=(it.length?it.map(x=>`<div class="row it"><span>${x[2]}</span><button data-del="${x[0]}" data-i="${x[1]}">Löschen</button></div>`).join(''):'<p>Noch kein Training eingetragen.</p>')+`<p style="margin-top:10px"><b class="big">${gx} XP</b></p>`;
  const legs=(td.strength||[]).some(x=>x.m==='Beine');
- $('tipt').textContent=!S.prof&&ready?'Trag zuerst in der App «Körper» dein Profil und eine erste Messung ein. Danach startet dein Spiel.':td.pause?'Pause eingetragen. Deine Level bleiben erhalten.':td.rec!=null&&td.rec<34?'Deine Erholung ist tief. Ein Ruhetag bringt heute XP und ist die klügere Wahl.':td.task&&!G.taskDone(td)?'Auftrag: '+td.task.t:td.strength?.length&&!td.cardio?.length?(legs?'Nach Beinen passen 20 Minuten lockeres Velo am besten.':'Jetzt noch 20 Minuten lockere Ausdauer anhängen.'):!w.l&&w.s>=2?`Diese Woche fehlt noch deine lange Ausdauereinheit mit ${w.longMin} Minuten.`:open?`Noch ${open} ${open===1?'Mission':'Missionen'} offen diese Woche.`:'Alle Missionen geschafft. Geniess die Erholung.';
+ const dng=r.danger.length?`${r.danger.map(x=>x.a==='str'?`noch ${x.min-x.have} ${x.min-x.have===1?'Krafttraining':'Krafttrainings'}`:`noch ${x.min-x.have} Ausdauerminuten`).join(' und ').replace(/^n/,'N')} bis Sonntag, sonst ${r.danger.length>1?'sinkt dein Gesamtlevel':`verlierst du ein Level ${NM[r.danger[0].a]}`}.`:'';
+ $('tipt').textContent=!S.prof&&ready?'Trag zuerst in der App «Körper» dein Profil und eine erste Messung ein. Danach startet dein Spiel.':td.pause?'Pause eingetragen. Deine Level bleiben erhalten.':td.rec!=null&&td.rec<34?'Deine Erholung ist tief. Ein Ruhetag bringt heute XP und ist die klügere Wahl.':dng?dng:td.task&&!G.taskDone(td)?'Auftrag: '+td.task.t:r.lost.length?`${(x=>`${NM[x.a]} ist auf Level ${x.lv} gefallen.`)(r.lost.at(-1))} Mit Training holst du es zurück.`:td.strength?.length&&!td.cardio?.length?(legs?'Nach Beinen passen 20 Minuten lockeres Velo am besten.':'Jetzt noch 20 Minuten lockere Ausdauer anhängen.'):!w.l&&w.s>=2?`Diese Woche fehlt noch deine lange Ausdauereinheit mit ${w.longMin} Minuten.`:open?`Noch ${open} ${open===1?'Mission':'Missionen'} offen diese Woche.`:'Alle Missionen geschafft. Geniess die Erholung.';
  $('stats').innerHTML=A.map(([id,n,c,what])=>{const l=r.lv[id];return`<div class="sx" style="--k:${c}"><div class="row"><h3>${n}</h3><span><b class="big">${l.lv}</b> / 20</span></div><div class="seg">${Array.from({length:20},(_,i)=>`<i class="${i<l.lv?'on':''}"></i>`).join('')}</div><p class="dim">${what}. ${l.max?'Maximum erreicht.':'Noch '+l.need+' XP bis Level '+(l.lv+1)+'.'}</p></div>`}).join('');
  $('ranks').innerHTML=r.ranks.map(x=>`<div class="sx"><div class="row"><h3>${x.n}</h3><b class="pill">${x.rank||'Noch offen'}</b></div>${x.cur==null?'<p class="dim">Trag in der App «Körper» eine Messung ein.</p>':`<p style="margin:4px 0"><b class="big">${f1(x.cur)}${x.u}</b> Start ${f1(x.start)}, Ziel ${f1(x.goal)}</p><div class="bar"><i style="width:${x.p*100}%;--k:#ffb13d"></i></div>`}</div>`).join('');
  $('body').innerHTML=r.bf==null?'':`<p><b class="big">${f1(r.bf)} %</b> geschätzter Fettanteil. Umfangformel und Waage liegen oft einige Prozentpunkte daneben, darum zählt der Trend.</p>`+(r.fast?'<p style="background:#ffd93b;border-radius:14px;padding:12px 14px;font-weight:650">Du verlierst mehr als 1 % Gewicht pro Woche. Iss etwas mehr, sonst kostet es dich Muskeln.</p>':'');
@@ -540,7 +569,10 @@ function render(){
  document.querySelectorAll('form .go').forEach(b=>{if(b.form.id!=='fb')b.disabled=!ready});
  $('h-un').hidden=!ready||!H.undo(S).length;
  coDraw();return r}
-function level(r){if(old){const u=r.total.lv>old.total.lv?['Gesamtlevel',r.total.lv]:A.map(a=>r.lv[a[0]].lv>old.lv[a[0]].lv&&[a[1],r.lv[a[0]].lv]).find(Boolean),dx=r.xp-old.xp;if(dx>0)say('+'+dx.toLocaleString('de-CH')+' XP',true);if(u){const g=F.got(old.total.lv,r.total.lv),n=F.next(r.total.lv);$('upt').textContent=u[0];$('upn').textContent=u[1];$('upf').innerHTML=F.svg(look(r));$('upg').textContent=g.length?'Freigeschaltet: '+g.join(', '):n?`${n[1]} gibt es ab Gesamtlevel ${n[0]}.`:'';$('up').showModal()}}old=r}
+function level(r){if(old){const u=r.total.lv>old.total.lv?['Gesamtlevel',r.total.lv]:A.map(a=>r.lv[a[0]].lv>old.lv[a[0]].lv&&[a[1],r.lv[a[0]].lv]).find(Boolean),dx=r.xp-old.xp;if(dx>0)say('+'+dx.toLocaleString('de-CH')+' XP',true);if(u){const g=F.got(old.total.lv,r.total.lv),n=F.next(r.total.lv);$('uph').textContent='Level Up';$('upt').textContent=u[0];$('upn').textContent=u[1];$('upf').innerHTML=F.svg(look(r));$('upg').textContent=g.length?'Freigeschaltet: '+g.join(', '):n?`${n[1]} gibt es ab Gesamtlevel ${n[0]}.`:'';$('up').showModal()}}old=r;lost(r)}
+// Zeigt einen Level-Verlust genau einmal pro Woche und Gerät
+function lost(r){if(!r.lost.length||$('up').open)return;const k=r.lost[0].k;try{if(localStorage.getItem('sg-lost')===k)return;localStorage.setItem('sg-lost',k)}catch{return}
+ $('uph').textContent='Level verloren';const z=r.lost.at(-1),o=r.lost.slice(0,-1);$('upt').textContent=NM[z.a];$('upn').textContent=z.lv;$('upf').innerHTML=F.svg({...look(r),tired:true});$('upg').textContent=(z.a==='tot'&&o.length?o.map(x=>`${NM[x.a]} fällt auf ${x.lv}.`).join(' ')+' ':'')+'Du hattest mindestens zwei schwache Wochen hintereinander. Fehlt ein Training, trag es nach, dann kommt das Level zurück.';$('up').showModal()}
 const keep=async()=>{if(N.on)await N.save(S);else localStorage.setItem('sg',JSON.stringify(S))};
 async function put(col,id,val){if(!ready||busy)return false;busy=true;const m=col==='game'?null:S[col],b=m?m[id]:S.prof;
  const ap=v=>{if(m){if(v)m[id]=v;else delete m[id]}else S.prof=v};ap(val);
@@ -559,7 +591,7 @@ const hip=()=>$('hipl').hidden=$('p-sex').value!=='f';$('p-sex').onchange=hip;
 function show(v,an){const all=[...document.querySelectorAll('main>section')];if(!all.some(s=>s.id===v))v='home';if(v==='home'&&off){off=0;render()}all.forEach(s=>{s.hidden=s.id!==v;s.classList.toggle('op',!!an&&s.id===v)})}
 addEventListener('hashchange',()=>show(location.hash.slice(1)));show(location.hash.slice(1));
 let pf=false;function prof(){const p=S.prof;if(!p||pf)return;pf=true;$('p-age').value=p.age??'';$('p-h').value=p.h??'';$('p-sex').value=p.sex||'m';$('p-bf').value=p.bf??12;$('p-vo').value=p.vo??'';hip()}
-function got(n,cached){if(!cached)ok[n]=1;if(!ready&&ok.days&&ok.meas&&ok.prof){ready=true;say('')}prof();if(!busy){const r=render();if(ready&&!old)old=r}}
+function got(n,cached){if(!cached)ok[n]=1;if(!ready&&ok.days&&ok.meas&&ok.prof){ready=true;say('')}prof();if(!busy){const r=render();if(ready&&!old){old=r;if(!N.on)lost(r)}}}
 async function start(){render();
  if(N.on){try{const x=await N.load();if(x)Object.assign(S,{days:x.days||{},meas:x.meas||{},prof:x.prof||null});ok.days=ok.meas=1;got('prof');sync();bkInfo()}catch(e){console.error(e);say('Dein Spielstand konnte nicht gelesen werden. Schliess NOOP ganz und öffne es neu.')}return}
  if(!window.claude?.use){local=true;try{Object.assign(S,JSON.parse(localStorage.getItem('sg')||'{}'))}catch{}ok.days=ok.meas=1;got('prof');say('Vorschau: Daten bleiben nur in diesem Browser.');return}
@@ -625,7 +657,7 @@ let syn=false;async function sync(){if(!N.on||!ready||busy||syn)return;syn=true;
  try{const x=await N.fetch(),today=G.key(new Date()),g=N.convert(x,today),L=H.merge(S,g);
   for(const[c,k,v]of L)S[c][k]=v;
   let p=false;if(!S.prof&&x.profile?.age>=14&&x.profile.h>=130){const f=x.profile.sex==='female';S.prof={age:x.profile.age,h:x.profile.h,sex:f?'f':'m',bf:f?22:12,vo:null,start:today};p=true}
-  if(L.length||p){await keep();filled='';prof();level(render())}
+  if(L.length||p){await keep();filled='';prof();level(render())}else lost(render());
   const n=Object.keys(g.days).length;st((n?`Zuletzt abgeglichen um ${new Date().toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'})}. ${n} Tage aus NOOP.`:'NOOP hat noch keine Tageswerte. Verbinde zuerst dein WHOOP und trag es eine Nacht.')+(g.nameless?` ${g.nameless===1?'Ein Training hat':g.nameless+' Trainings haben'} noch keine Sportart. Wähle sie in NOOP unter «Workouts», dann zählen sie mit.`:''))}
  catch(e){console.error(e);st('Der Abgleich hat nicht geklappt. Öffne in NOOP kurz «Today» und versuch es nochmals.')}syn=false}
 // Automatische Sicherung, nur in der iPhone-App. Das Ablegen nach jeder Änderung macht die App selbst.
