@@ -120,3 +120,5 @@ tools/linux-capture/*.db-shm
 tools/linux-capture/captures/
 /StrandiOS/SunsetGym/Uebungen/*
 !/StrandiOS/SunsetGym/Uebungen/README.md
+/StrandiOS/Food/Katalog/*
+!/StrandiOS/Food/Katalog/README.md

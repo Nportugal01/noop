@@ -56,6 +56,9 @@ packages:
     path: Packages/StrandImport
   StrandDesign:
     path: Packages/StrandDesign
+  # Sunset Gym fork: diary, goals and food database of the "Ernährung" screen. iPhone only.
+  FoodLog:
+    path: Packages/FoodLog
   # Clean-room local Oura ring BLE protocol (framing, auth, decoders, driver). Pure value types,
   # zero CoreBluetooth, so it stays headless/JVM-testable; the app target imports it for OuraLiveSource.
   OuraProtocol:
@@ -232,10 +235,15 @@ targets:
           - "Resources/Info.plist"
           - "Resources/NOOP.entitlements"
           - "SunsetGym/Uebungen"
+          - "Food/Katalog"
       # Sunset Gym fork: exercise data and pictures, fetched by Tools/fetch_gym_exercises.sh and never
       # committed (only the folder's README is). A folder reference, so the app keeps one "Uebungen"
       # directory. A build without the fetch works, with an empty exercise list.
       - path: StrandiOS/SunsetGym/Uebungen
+        type: folder
+        buildPhase: resources
+      # The food database, written by Tools/fetch_food_catalog.sh and never committed. Same arrangement.
+      - path: StrandiOS/Food/Katalog
         type: folder
         buildPhase: resources
       - path: StrandiOSShared
@@ -317,7 +325,7 @@ targets:
         # a typed question already uses.
         NSSpeechRecognitionUsageDescription: "NOOP transcribes your question on-device so you can ask the coach out loud instead of typing. Audio never leaves your iPhone."
         # Sunset Gym fork: the photo picker of the game offers "Take Photo", which crashes without this.
-        NSCameraUsageDescription: "Sunset Gym uses the camera only when you take a progress photo. The photo stays on your iPhone."
+        NSCameraUsageDescription: "NOOP uses the camera only when you take a progress photo in the gym or scan a food barcode. Pictures stay on your iPhone."
         NSMicrophoneUsageDescription: "NOOP uses the microphone to let you ask the coach a question by voice. The audio is transcribed on-device and never leaves your iPhone."
         # #187: the opt-in AI Coach's "Custom (OpenAI-compatible)" provider can point at a LOCAL LLM on
         # the LAN (Ollama / LM Studio at http://192.168.x.x:11434). ATS blocks cleartext by default;
@@ -371,6 +379,7 @@ targets:
       - package: StrandDesign
       - package: MarkdownUI
       - package: ZIPFoundation
+      - package: FoodLog
       - package: PolarProtocol
       - target: NOOPiOSWidgets
       # Embed the watchOS app so the iPhone app carries it (NOOP.app/Watch/NOOPWatch.app). A watch app
