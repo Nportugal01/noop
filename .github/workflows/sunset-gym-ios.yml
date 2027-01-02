@@ -37,12 +37,21 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
-      - name: Install XcodeGen
-        run: brew install xcodegen
-      - name: Set a build number AltStore can compare
+      # Compiling takes most of the time and the game is only copied into the app. So the compiled app is kept
+      # under a hash of every other file, and a change to the game alone goes into the kept app. A file that
+      # left out of the exceptions below only costs a full build, never a stale app.
+      - name: Hash everything except the game
+        id: code
         run: |
-          sed -i '' -E "s/^( *CURRENT_PROJECT_VERSION:).*/\1 \"9${GITHUB_RUN_NUMBER}\"/" project.yml
-          grep -n "CURRENT_PROJECT_VERSION:" project.yml
+          { xcodebuild -version; git ls-files -s -- . ':!android' ':!docs' ':!StrandiOS/SunsetGym/sunset-gym.html' \
+              ':!Tools/fetch_gym_exercises.sh' ':!Tools/gym_picture_align.json' ':!Tools/gym_start_check.js'; } |
+            shasum -a 256 | awk '{print "hash=" $1}' | tee -a "$GITHUB_OUTPUT"
+      - name: Reuse the compiled app
+        id: app
+        uses: actions/cache/restore@v4
+        with:
+          path: build/app
+          key: app-${{ steps.code.outputs.hash }}
       - name: Fetch exercise data and pictures
         run: Tools/fetch_gym_exercises.sh
       # The food database changes slowly and takes minutes to build, so one is kept per month.
@@ -58,26 +67,45 @@ jobs:
       - name: Build the food database from Open Food Facts
         if: steps.foods.outputs.cache-hit != 'true'
         run: Tools/fetch_food_catalog.sh
-      - name: Generate Xcode project
-        run: xcodegen generate
+      # The watch app was always removed before packaging, so it is not built.
+      - name: Generate Xcode project without the watch app
+        if: steps.app.outputs.cache-hit != 'true'
+        run: |
+          brew install xcodegen
+          sed -i '' '/^      - target: NOOPWatch$/d' project.yml
+          xcodegen generate
       - name: Build for iPhone (unsigned)
-        run: >-
-          xcodebuild -scheme NOOPiOS -configuration Release -destination 'generic/platform=iOS'
-          -derivedDataPath build/dd
-          CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
-          build
+        if: steps.app.outputs.cache-hit != 'true'
+        run: |
+          xcodebuild -scheme NOOPiOS -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath build/dd \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build
+          mkdir build/app && cp -R build/dd/Build/Products/Release-iphoneos/NOOP.app build/app/
+      - name: Keep the compiled app
+        if: steps.app.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: build/app
+          key: app-${{ steps.code.outputs.hash }}
       - name: Package, and publish from sunset-gym only
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: sunset-latest
         run: |
           set -euo pipefail
-          APP=$(find build/dd/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' -type d | head -1)
-          test -n "$APP"
+          APP=build/app/NOOP.app
+          test ! -e "$APP/Watch" || { echo "::error::the watch app is back in the app"; exit 1; }
+          rm -rf "$APP/Uebungen" "$APP/Katalog"
+          cp StrandiOS/SunsetGym/sunset-gym.html "$APP/"
+          cp -R StrandiOS/SunsetGym/Uebungen StrandiOS/Food/Katalog "$APP/"
+          # AltStore compares the build number. The widget needs the same one as the app.
+          for INFO in "$APP/Info.plist" "$APP/PlugIns/NOOPWidgets.appex/Info.plist"; do
+            /usr/libexec/PlistBuddy -c "Set :CFBundleVersion 9${GITHUB_RUN_NUMBER}" "$INFO"
+          done
           test -f "$APP/sunset-gym.html" || { echo "::error::sunset-gym.html is missing from the app"; exit 1; }
           test -f "$APP/Uebungen/uebungen.json" || { echo "::error::the exercise data is missing from the app"; exit 1; }
           test -f "$APP/Katalog/lebensmittel.sqlite" || { echo "::error::the food database is missing from the app"; exit 1; }
-          rm -rf "$APP/Watch"
           Tools/prepare-ios-sideload-app.sh "$APP"
           rm -rf Payload && mkdir Payload && cp -R "$APP" Payload/
           zip -qr NOOP-SunsetGym.ipa Payload

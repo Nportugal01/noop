@@ -500,6 +500,7 @@ const N = (() => {
     }
     for (const v of x.vo2 || []) if (v.value > 10) (meas[v.day] ??= {}).vo = r1(v.value);
     for (const v of x.weight || []) if (v.value > 30) (meas[v.day] ??= {}).w = r1(v.value);
+    for (const v of x.fat || []) if (v.value >= 3 && v.value <= 70) (meas[v.day] ??= {}).fat = r1(v.value);
     const from = Math.min(...(x.days || []).map(d => Date.parse(d.day + 'T00:00') / 1000), Infinity), kept = [], best = {}; let nameless = 0;
     // Kraftlogbuch: echte Sätze und neue Bestwerte
     for (const s of (x.lifts || []).slice().sort((a, b) => a.a - b.a)) {
