@@ -221,6 +221,43 @@ extension WhoopStore {
         }
     }
 
+    /// Record one scale reading for `day` in a single transaction: the weight (and body fat) in the
+    /// metric series, and the weight column of the daily row. Unlike `upsertAppleDaily`, which replaces
+    /// the whole row, the day's steps, energy and heart rate stay as they are. A nil value changes nothing.
+    ///
+    /// Fat-free mass and BMI follow from the values the day then holds, also when weight and body fat
+    /// arrive one after the other. Without a height there is no BMI.
+    public func upsertBodyMeasurement(day: String, weightKg: Double?, bodyFatPct: Double?,
+                                      heightCm: Double?, deviceId: String) async throws {
+        try syncWrite { db in
+            var points: [MetricPoint] = []
+            if let weightKg {
+                try db.execute(sql: """
+                    INSERT INTO appleDaily (deviceId, day, weightKg) VALUES (?, ?, ?)
+                    ON CONFLICT(deviceId, day) DO UPDATE SET weightKg = excluded.weightKg
+                    """, arguments: [deviceId, day, weightKg])
+                points.append(MetricPoint(day: day, key: "weight", value: weightKg))
+            }
+            if let bodyFatPct { points.append(MetricPoint(day: day, key: "body_fat", value: bodyFatPct)) }
+            _ = try Self.upsertMetricSeries(points, deviceId: deviceId, in: db)
+
+            func stored(_ key: String) throws -> Double? {
+                try Double.fetchOne(db, sql: "SELECT value FROM metricSeries WHERE deviceId = ? AND day = ? AND key = ?",
+                                    arguments: [deviceId, day, key])
+            }
+            guard let weight = try stored("weight") else { return }
+            var derived: [MetricPoint] = []
+            if let fat = try stored("body_fat") {
+                derived.append(MetricPoint(day: day, key: "lean_mass", value: weight * (1 - fat / 100)))
+            }
+            if let heightCm, heightCm > 0 {
+                let m = heightCm / 100
+                derived.append(MetricPoint(day: day, key: "bmi", value: weight / (m * m)))
+            }
+            _ = try Self.upsertMetricSeries(derived, deviceId: deviceId, in: db)
+        }
+    }
+
     // MARK: - Reads
 
     /// Journal entries for days in [from, to] (lexicographic YYYY-MM-DD compare),

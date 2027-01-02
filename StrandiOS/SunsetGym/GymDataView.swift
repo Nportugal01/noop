@@ -43,7 +43,7 @@ struct GymDataView: View {
 
     private var syncCard: some View {
         card("Abgleich mit NOOP") {
-            note("Schlaf, Erholung, Schritte, Trainings, Gewicht und VO2max kommen automatisch aus NOOP ins Gym.")
+            note("Schlaf, Erholung, Schritte, Trainings, Gewicht, Fettanteil und VO2max kommen automatisch aus NOOP ins Gym.")
             if !syncText.isEmpty {
                 Text(verbatim: syncText)
                     .font(StrandFont.body)
