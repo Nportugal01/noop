@@ -44,7 +44,7 @@ jobs:
         id: code
         run: |
           { xcodebuild -version; git ls-files -s -- . ':!android' ':!docs' ':!StrandiOS/SunsetGym/sunset-gym.html' \
-              ':!Tools/fetch_gym_exercises.sh' ':!Tools/gym_picture_align.json' ':!Tools/gym_start_check.js'; } |
+              ':!Tools/fetch_gym_exercises.sh' ':!Tools/gym_picture_align.json' ':!Tools/gym_start_check.js' ':!Tools/gym_rules_check.js'; } |
             shasum -a 256 | awk '{print "hash=" $1}' | tee -a "$GITHUB_OUTPUT"
       - name: Reuse the compiled app
         id: app
