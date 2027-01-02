@@ -28,7 +28,7 @@ function app({ port }) {
     load: () => game, save: s => { window.check.saved = JSON.parse(s); return true; },
     exercises: () => [ex('bench-press', 'Bankdruecken', 'pectoralis_major', ['start', 'peak']), ex('lat-pulldown', 'Latzug', 'latissimus_dorsi', ['main'])],
     pulse: () => ({ bpm: 64, strap: true, s: [[now(), 64]] }), pulseRange: s => flat(...s.split(',').map(x => Math.floor(Number(x)))),
-    noop: () => ({ days: [{ day: key(0), sleepMin: 430, recovery: 60, steps: 4000 }], workouts: [], sleeps: [], lifts: [], vo2: [], weight: [], hrMax: 190, profile: null, food: { goal: 150, protein: [{ day: key(0), value: 160 }] } }),
+    noop: () => ({ days: [{ day: key(0), sleepMin: 430, recovery: 60, steps: 4000 }], workouts: [], sleeps: [], lifts: [], vo2: [], weight: [], hrMax: 190, profile: null, food: { goal: 150, kcalGoal: 2200, protein: [{ day: key(0), value: 160 }], kcal: [{ day: key(0), value: 2100 }] } }),
     coachInfo: () => ({ ready: false, on: false, consent: false }), backupInfo: () => ({ info: {} }), photosRead: () => [],
   };
   window.webkit = { messageHandlers: { gym: { postMessage: async m => { const { op, state } = JSON.parse(m); return JSON.stringify(ops[op]?.(state) ?? null); } } } };
@@ -56,9 +56,12 @@ function app({ port }) {
       const views = await page.$$eval('.ap button[data-v]', l => l.filter(b => b.offsetParent).map(b => b.dataset.v));
       if (views.length < 5) bad.push(`app: only ${views.length} tiles on the home screen`);
       for (const v of views) { await tap(`.ap [data-v="${v}"]`); await page.waitForSelector(`#${v}:not([hidden])`); await tap(`#${v} header button`); }
+      await page.evaluate(() => { location.hash = 'bericht'; });
+      await page.waitForSelector('#bericht:not([hidden]) #wb > *'); await tap('#bericht header button'); await tap('#werte header button');
       await tap('.ap [data-v="training"]');
       await tap('[data-g="start:a"]');
       await page.waitForSelector('.pic canvas');
+      await page.waitForSelector('#l-d');   // the duel with the last workout
       await tap('[data-g="set"]'); await page.waitForTimeout(300); await tap('[data-g="stop"]');
       await page.waitForSelector('#l-v');
       await page.waitForTimeout(300);

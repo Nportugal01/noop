@@ -106,8 +106,8 @@ final class SunsetGymBridge: NSObject, ObservableObject, WKScriptMessageHandlerW
         struct LiftSet: Encodable { let ex: String; let kg: Double?; let reps: Int?; let legs: Bool }
         struct Lift: Encodable { let a: Int; let b: Int; let sets: [LiftSet] }
         struct Value: Encodable { let day: String; let value: Double }
-        /// The protein goal and daily protein of the "Ernährung" screen.
-        struct Food: Encodable { let goal: Double?; let protein: [Value] }
+        /// The goals and daily totals of the "Ernährung" screen. `goal` is the protein goal.
+        struct Food: Encodable { let goal: Double?; let kcalGoal: Double?; let protein: [Value]; let kcal: [Value] }
         struct Person: Encodable { let age: Int; let h: Double; let sex: String }
         let days: [Day]
         let workouts: [Workout]
@@ -427,8 +427,11 @@ final class SunsetGymBridge: NSObject, ObservableObject, WKScriptMessageHandlerW
     private static func food(from: String, to: String) -> Payload.Food {
         let diary = FoodStore.shared.diary
         let days = Dictionary(grouping: diary.entries.filter { $0.day >= from && $0.day <= to }, by: \.day)
-        return Payload.Food(goal: diary.goal?.protein, protein: days.keys.sorted().map { day in
+        let eaten = days.keys.sorted()
+        return Payload.Food(goal: diary.goal?.protein, kcalGoal: diary.goal?.kcal, protein: eaten.map { day in
             Payload.Value(day: day, value: (days[day] ?? []).reduce(0) { $0 + $1.nutrients.protein })
+        }, kcal: eaten.map { day in
+            Payload.Value(day: day, value: (days[day] ?? []).reduce(0) { $0 + $1.nutrients.kcal })
         })
     }
 }

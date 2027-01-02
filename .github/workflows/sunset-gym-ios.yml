@@ -21,6 +21,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
+      - name: Check the training rules
+        run: node Tools/gym_rules_check.js
       - name: Start the game with a saved game
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
