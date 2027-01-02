@@ -348,7 +348,7 @@ const H = (() => {
     for (const k in got.days) {
       const old = S.days[k] || {}, o = structuredClone(old), g = got.days[k];
       fill(o, g, ['sleep', 'steps', 'rec']);
-      for (const f of ['bed', 'rest']) {
+      for (const f of ['bed', 'rest', 'protein']) {
         if (g[f] && !o[f] && !o.auto?.[f]) { o[f] = true; (o.auto ??= {})[f] = true; }
         else if (!g[f] && o[f] && o.auto?.[f]) { delete o[f]; delete o.auto[f]; }
       }
@@ -522,6 +522,8 @@ const N = (() => {
     nights.forEach((k, i) => { const p = nights.slice(Math.max(0, i - 7), i).map(n => clock(main[n])).sort((a, b) => a - b); if (p.length >= 4 && Math.abs(clock(main[k]) - p[p.length >> 1]) <= 45) day(k).bed = true; });
     // Ruhetag: vergangener Tag ohne Training, höchstens 3 pro Woche
     const wk = {}; for (const k of Object.keys(days).sort()) if (k < today && !busy.has(k) && !days[k].strength && !days[k].cardio && (days[k].sleep || days[k].steps)) { const m = G.mon(k); if ((wk[m] = (wk[m] || 0) + 1) <= 3) days[k].rest = true; }
+    // Protein-Ziel: steht es im Ernährungstagebuch, zählt das Tagebuch
+    if (x.food?.goal > 0) for (const v of x.food.protein || []) { const d = day(v.day); if (Math.round(v.value) >= x.food.goal) d.protein = true; }
     return { days, meas, nameless };
   }
   return { on: !!port, load: () => call('load'), save: s => call('save', JSON.stringify(s)), fetch: () => call('noop'), coachInfo: () => call('coachInfo'), coach: x => call('coach', JSON.stringify(x)), openCoach: () => call('openCoach'), backupInfo: () => call('backupInfo'), photosRead: () => call('photosRead'), photosSave: a => call('photosSave', JSON.stringify(a)), exercises: () => call('exercises'), live: s => call('live', s), pulse: t => call('pulse', String(t)), pulseRange: (a, b) => call('pulseRange', a + ',' + b), rest: x => call('rest', x ? JSON.stringify(x) : undefined), credit: () => call('credit'), banner: x => call('banner', JSON.stringify(x)), remind: l => call('remind', JSON.stringify(l)), status: x => call('status', JSON.stringify(x)), convert };
@@ -828,7 +830,7 @@ function render(){
  $('ml').innerHTML=Object.keys(S.meas).sort().reverse().map(m=>{const x=S.meas[m],b=G.bf(x,S.prof)??x.fat;return`<div class="row it"><span><b>${fmt(m)}</b><br>${[x.w&&f1(x.w)+' kg',b!=null&&f1(b)+' % Fett',x.vo&&'VO2max '+f1(x.vo),x.s&&f1(x.s)+' kg Kraft'].filter(Boolean).join(', ')}</span><button data-dm="${esc(m)}">Löschen</button></div>`}).join('')||'<p>Noch keine Messung.</p>';
  $('dl').innerHTML=Object.keys(S.days).sort().reverse().slice(0,21).map(x=>`<div class="row it"><span>${fmt(x)}</span><b>${Object.values(G.dayXp(S.days[x])).reduce((a,b)=>a+b,0)} XP</b></div>`).join('')||'<p>Noch keine Einträge.</p>';
  if(filled!==k&&ready){filled=k;for(const i of['sleep','steps','rec'])$('d-'+i).value=d[i]??'';for(const i of['protein','bed','rest','pause'])$('d-'+i).checked=!!d[i]}
- const pg=G.protein(S.meas,S.prof);$('d-pg').textContent=pg?`Ziel: etwa ${pg} g am Tag`:'';$('d-nt').textContent=['sleep','steps','rec'].some(f=>d.auto?.[f]!=null)?'Schlaf, Schritte und Erholung kommen aus NOOP. Du ergänzt nur den Rest.':'Von NOOP gibt es für diesen Tag noch keine Werte. Du kannst sie auch selbst eintragen.';
+ const pg=foodGoal||G.protein(S.meas,S.prof);$('d-pg').textContent=pg?`Ziel: etwa ${pg} g am Tag`:'';$('d-nt').textContent=['sleep','steps','rec'].some(f=>d.auto?.[f]!=null)?'Schlaf, Schritte und Erholung kommen aus NOOP. Du ergänzt nur den Rest.':'Von NOOP gibt es für diesen Tag noch keine Werte. Du kannst sie auch selbst eintragen.';
  if(ready&&!S.prof)$('pd').open=true;remind(r);
  document.querySelectorAll('form .go').forEach(b=>{if(b.form.id!=='fb'&&b.form.id!=='fg')b.disabled=!ready});
  $('h-un').hidden=!ready||!H.undo(S).length;
@@ -924,8 +926,8 @@ async function many(list,done){if(!ready||busy||!list.length)return;busy=true;$(
  catch(e){console.error(e);out(`Nach ${i} von ${list.length} Einträgen abgebrochen. Prüfe die Verbindung und such die Werte nochmals heraus.`);$('h-ok').hidden=true}
  busy=false;$('h-ok').disabled=$('h-un').disabled=false;filled='';level(render())}
 $('h-ok').onclick=()=>{many(plan,'Fertig. Deine Werte sind im Spiel.');plan=[]};
-let syn=false;async function sync(){if(!N.on||!ready||busy||syn)return;syn=true;const st=(t,bad)=>{N.status({t,ok:!bad}).catch(()=>{});if(syncBad!==!!bad){syncBad=!!bad;render()}};
- try{const x=await N.fetch(),today=G.key(new Date()),R=S.gym?.run,g=N.convert(x,today,[...(S.gym?.ses||[]),...(S.gym?.gone||[]),...(R?[{a:R.a,b:Math.max(now(),R.a+60)}]:[])]),L=H.merge(S,g);
+let syn=false,foodGoal=0;async function sync(){if(!N.on||!ready||busy||syn)return;syn=true;const st=(t,bad)=>{N.status({t,ok:!bad}).catch(()=>{});if(syncBad!==!!bad){syncBad=!!bad;render()}};
+ try{const x=await N.fetch();foodGoal=x.food?.goal||0;const today=G.key(new Date()),R=S.gym?.run,g=N.convert(x,today,[...(S.gym?.ses||[]),...(S.gym?.gone||[]),...(R?[{a:R.a,b:Math.max(now(),R.a+60)}]:[])]),L=H.merge(S,g);
   for(const[c,k,v]of L)S[c][k]=v;
   let p=false;if(S.gym&&x.hrMax>100&&S.gym.hrMax!==x.hrMax){S.gym.hrMax=x.hrMax;p=true}if(!S.prof&&x.profile?.age>=14&&x.profile.h>=130){const f=x.profile.sex==='female';S.prof={age:x.profile.age,h:x.profile.h,sex:f?'f':'m',bf:f?22:12,vo:null,start:today};p=true}
   if(L.length||p){await keep();filled='';prof();level(render())}else lost(render());

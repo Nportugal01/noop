@@ -55,6 +55,7 @@ jobs:
           - StrandImport
           - StrandDesign
           - NoopLocalAccess
+          - FoodLog
     steps:
       - name: Checkout
         uses: actions/checkout@v5

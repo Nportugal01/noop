@@ -610,6 +610,10 @@ enum DemoScreens {
         // + self-service pairing guidance, screenshot-able WITHOUT reproducing the bond refusal on real
         // hardware.
         case "bondrefused": return AnyView(BondRefusedDemoScreen())
+        case "food":         return AnyView(FoodDemoHost(part: .day))
+        case "foodadd":      return AnyView(FoodDemoHost(part: .add))
+        case "foodamount":   return AnyView(FoodDemoHost(part: .amount))
+        case "foodsettings": return AnyView(FoodDemoHost(part: .settings))
         default:         return nil
         }
     }
