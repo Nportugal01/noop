@@ -253,6 +253,30 @@ enum GymBackup {
         }
     }
 
+    // MARK: - Food diary
+
+    private static let foodPrefix = "ernaehrung-"
+
+    /// Puts the food diary beside the game's copies, one file per installation, so a fresh install never
+    /// replaces what an earlier one wrote.
+    static func foodSaved(_ data: Data) {
+        queue.async {
+            guard hasFolder else { return }
+            do {
+                try withFolder { try data.write(to: $0.appendingPathComponent("\(foodPrefix)\(install).json"), options: .atomic) }
+            } catch { NSLog("Food diary copy failed: \(error)") }
+        }
+    }
+
+    /// The food diaries other installations left in the folder.
+    static func foodCopies() throws -> [Data] {
+        try withFolder { folder in
+            try names(in: folder)
+                .filter { $0.hasPrefix(foodPrefix) && $0.hasSuffix(".json") && $0 != "\(foodPrefix)\(install).json" }
+                .map { try readFile(folder.appendingPathComponent($0)) }
+        }
+    }
+
     // MARK: - What the page shows
 
     static func info() -> Info {

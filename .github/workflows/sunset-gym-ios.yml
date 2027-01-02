@@ -28,6 +28,19 @@ jobs:
           grep -n "CURRENT_PROJECT_VERSION:" project.yml
       - name: Fetch exercise data and pictures
         run: Tools/fetch_gym_exercises.sh
+      # The food database changes slowly and takes minutes to build, so one is kept per month.
+      - name: Date for the food database
+        id: month
+        run: echo "month=$(date +%Y-%m)" >> "$GITHUB_OUTPUT"
+      - name: Reuse this month's food database
+        id: foods
+        uses: actions/cache@v4
+        with:
+          path: StrandiOS/Food/Katalog/lebensmittel.sqlite
+          key: foods-${{ steps.month.outputs.month }}-${{ hashFiles('Tools/build_food_catalog.py', 'Tools/foods/basics.tsv') }}
+      - name: Build the food database from Open Food Facts
+        if: steps.foods.outputs.cache-hit != 'true'
+        run: Tools/fetch_food_catalog.sh
       - name: Generate Xcode project
         run: xcodegen generate
       - name: Build for iPhone (unsigned)
@@ -46,6 +59,7 @@ jobs:
           test -n "$APP"
           test -f "$APP/sunset-gym.html" || { echo "::error::sunset-gym.html is missing from the app"; exit 1; }
           test -f "$APP/Uebungen/uebungen.json" || { echo "::error::the exercise data is missing from the app"; exit 1; }
+          test -f "$APP/Katalog/lebensmittel.sqlite" || { echo "::error::the food database is missing from the app"; exit 1; }
           rm -rf "$APP/Watch"
           Tools/prepare-ios-sideload-app.sh "$APP"
           rm -rf Payload && mkdir Payload && cp -R "$APP" Payload/
