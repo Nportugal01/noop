@@ -113,6 +113,7 @@ final class SunsetGymBridge: NSObject, ObservableObject, WKScriptMessageHandlerW
         let lifts: [Lift]
         let vo2: [Value]
         let weight: [Value]
+        let fat: [Value]
         let hrMax: Double
         let profile: Person?
     }
@@ -368,7 +369,7 @@ final class SunsetGymBridge: NSObject, ObservableObject, WKScriptMessageHandlerW
 
     private func payload() async -> Payload {
         guard let repo else {
-            return Payload(days: [], workouts: [], sleeps: [], lifts: [], vo2: [], weight: [], hrMax: 190, profile: nil)
+            return Payload(days: [], workouts: [], sleeps: [], lifts: [], vo2: [], weight: [], fat: [], hrMax: 190, profile: nil)
         }
         let now = Date()
         let nowTs = Int(now.timeIntervalSince1970)
@@ -407,15 +408,17 @@ final class SunsetGymBridge: NSObject, ObservableObject, WKScriptMessageHandlerW
         for p in await repo.exploreSeries(key: "vo2max_est", source: "my-whoop", days: Self.daysBack) { vo2[p.day] = p.value }
         for p in await repo.exploreSeries(key: "vo2max", source: "apple-health", days: Self.daysBack) { vo2[p.day] = p.value }
 
-        // Body weight NOOP already holds from Apple Health. The page keeps what was typed in by hand.
+        // Body weight and body fat NOOP already holds from Apple Health. The page keeps what was typed in by hand.
         let weight = await repo.exploreSeries(key: "weight", source: "apple-health", days: Self.daysBack)
+            .map { Payload.Value(day: $0.day, value: $0.value) }
+        let fat = await repo.exploreSeries(key: "body_fat", source: "apple-health", days: Self.daysBack)
             .map { Payload.Value(day: $0.day, value: $0.value) }
 
         let age = profile?.age ?? 30
         let override = profile?.hrMaxOverride ?? 0
         return Payload(days: days, workouts: workouts, sleeps: sleeps, lifts: lifts,
                        vo2: vo2.keys.sorted().map { Payload.Value(day: $0, value: vo2[$0] ?? 0) },
-                       weight: weight,
+                       weight: weight, fat: fat,
                        hrMax: override > 0 ? Double(override) : 208 - 0.7 * Double(age),
                        profile: profile.map { Payload.Person(age: $0.age, h: $0.heightCm, sex: $0.sex) })
     }

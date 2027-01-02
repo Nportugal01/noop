@@ -221,6 +221,25 @@ extension WhoopStore {
         }
     }
 
+    /// Record one scale reading for `day` in a single transaction: the weight (and body fat) in the
+    /// metric series, and the weight column of the daily row. Unlike `upsertAppleDaily`, which replaces
+    /// the whole row, the day's steps, energy and heart rate stay as they are. A nil value changes nothing.
+    public func upsertBodyMeasurement(day: String, weightKg: Double?, bodyFatPct: Double?,
+                                      deviceId: String) async throws {
+        try syncWrite { db in
+            var points: [MetricPoint] = []
+            if let weightKg {
+                try db.execute(sql: """
+                    INSERT INTO appleDaily (deviceId, day, weightKg) VALUES (?, ?, ?)
+                    ON CONFLICT(deviceId, day) DO UPDATE SET weightKg = excluded.weightKg
+                    """, arguments: [deviceId, day, weightKg])
+                points.append(MetricPoint(day: day, key: "weight", value: weightKg))
+            }
+            if let bodyFatPct { points.append(MetricPoint(day: day, key: "body_fat", value: bodyFatPct)) }
+            _ = try Self.upsertMetricSeries(points, deviceId: deviceId, in: db)
+        }
+    }
+
     // MARK: - Reads
 
     /// Journal entries for days in [from, to] (lexicographic YYYY-MM-DD compare),

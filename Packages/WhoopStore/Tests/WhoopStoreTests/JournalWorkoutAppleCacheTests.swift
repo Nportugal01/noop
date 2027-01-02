@@ -369,4 +369,36 @@ final class JournalWorkoutAppleCacheTests: XCTestCase {
         let rows = try await store.appleDaily(deviceId: "devA", from: "2026-05-10", to: "2026-05-31")
         XCTAssertEqual(rows.map { $0.day }, ["2026-05-20"])
     }
+
+    // MARK: - one scale reading
+
+    func testBodyMeasurementKeepsTheRestOfTheDay() async throws {
+        let store = try await WhoopStore.inMemory()
+        let id = "apple-health", day = "2027-01-02"
+        try await store.upsertAppleDaily([AppleDaily(day: day, steps: 8_000, activeKcal: 420, basalKcal: nil,
+                                                     vo2max: 41, avgHr: 62, maxHr: nil, walkingHr: nil,
+                                                     weightKg: 95)], deviceId: id)
+        try await store.upsertMetricSeries([MetricPoint(day: day, key: "body_fat", value: 27)], deviceId: id)
+
+        // Twice, as an automation does. No body fat this time, so the stored one stays.
+        for _ in 0..<2 {
+            try await store.upsertBodyMeasurement(day: day, weightKg: 94.3, bodyFatPct: nil, deviceId: id)
+        }
+
+        let rows = try await store.appleDaily(deviceId: id, from: day, to: day)
+        XCTAssertEqual(rows, [AppleDaily(day: day, steps: 8_000, activeKcal: 420, basalKcal: nil, vo2max: 41,
+                                         avgHr: 62, maxHr: nil, walkingHr: nil, weightKg: 94.3)])
+        let weight = try await store.metricSeries(deviceId: id, key: "weight", from: day, to: day)
+        XCTAssertEqual(weight.map(\.value), [94.3])
+        let fat = try await store.metricSeries(deviceId: id, key: "body_fat", from: day, to: day)
+        XCTAssertEqual(fat.map(\.value), [27])
+    }
+
+    func testBodyFatAloneLeavesNoDailyRow() async throws {
+        let store = try await WhoopStore.inMemory()
+        try await store.upsertBodyMeasurement(day: "2027-01-02", weightKg: nil, bodyFatPct: 26.5,
+                                              deviceId: "apple-health")
+        let rows = try await store.appleDaily(deviceId: "apple-health", from: "2027-01-01", to: "2027-01-03")
+        XCTAssertTrue(rows.isEmpty)
+    }
 }
