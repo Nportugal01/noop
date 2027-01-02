@@ -231,6 +231,13 @@ targets:
         excludes:
           - "Resources/Info.plist"
           - "Resources/NOOP.entitlements"
+          - "SunsetGym/Uebungen"
+      # Sunset Gym fork: exercise data and pictures, fetched by Tools/fetch_gym_exercises.sh and never
+      # committed (only the folder's README is). A folder reference, so the app keeps one "Uebungen"
+      # directory. A build without the fetch works, with an empty exercise list.
+      - path: StrandiOS/SunsetGym/Uebungen
+        type: folder
+        buildPhase: resources
       - path: StrandiOSShared
     # Same tracked wrapper as the macOS target (Strand/Oura/ is shared, not per-platform).
     configFiles:

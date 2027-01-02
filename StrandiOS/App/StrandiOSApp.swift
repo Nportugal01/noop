@@ -256,6 +256,8 @@ struct StrandiOSApp: App {
                 // what is worth pushing, and the banner's clocks tick on their own. A strap step is pushed
                 // at once, with its light-up alert, below.
                 .onReceive(liftSession.changesSettled) { _ in pushLiftActivity() }
+                // Sunset Gym fork: so does a workout in the game.
+                .onReceive(GymBanner.shared.changed) { _ in pushLiftActivity() }
                 // A strap double-tap lights the Lock Screen on the step it took.
                 .onReceive(liftSession.strapStepTaken) { _ in pushLiftActivity(alert: true) }
                 // #911/#759: republish the Home/Lock-Screen widget whenever the dashboard caches actually
@@ -425,7 +427,9 @@ struct StrandiOSApp: App {
     private func pushLiftActivity(alert: Bool = false) {
         let system = UnitSystem(rawValue: unitSystemRaw) ?? .metric
         guard let p = liftSession.presentation(system: system) else {
-            liftActivity.update(state: nil)
+            // Sunset Gym fork: a workout in the game uses the same banner.
+            liftActivity.update(state: GymBanner.shared.state(
+                bpm: model.live.connected ? (model.bpm ?? model.live.heartRate) : nil))
             return
         }
         let lightUp = liftActivity.update(
