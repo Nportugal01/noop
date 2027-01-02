@@ -23,6 +23,9 @@ GEAR = {**dict.fromkeys(["dumbbell"], "kurz"), **dict.fromkeys(["barbell", "ez_b
         **dict.fromkeys(["resistance_band", "loop_band", "suspension_trainer", "bosu_ball", "stability_ball", "plates",
                          "battle_rope", "ab_wheel", "jump_rope", "medicine_ball", "slam_ball", "wall_ball", "sandbag",
                          "sled", "wrist_roller"], "klein")}
+# The two pictures of an exercise are not drawn to one frame, so the whole figure would jump. This moves the second
+# onto the first: [x %, y %, scale, zoom for both], measured once for the pinned COMMIT.
+align = json.loads(pathlib.Path("Tools/gym_picture_align.json").read_text())
 rows = []
 for e in json.loads((src / "exercises.json").read_text())["exercises"]:
     if not re.fullmatch(r"[a-z0-9-]+", e["id"]):
@@ -37,7 +40,7 @@ for e in json.loads((src / "exercises.json").read_text())["exercises"]:
                  "d": [swiss(s) for s in e["instructions_de"]], "t": [swiss(s) for s in e["tips_de"]], "c": e["category"],
                  "h": e.get("force_type") == "static", "k": e.get("mechanic") == "compound",
                  "g": GEAR.get(e.get("equipment"), "maschine"),
-                 "i": sorted(pictures, reverse=True)})
+                 "i": sorted(pictures, reverse=True), **({"o": align[e["id"]]} if e["id"] in align else {})})
 if len(rows) < 700:
     raise SystemExit(f"only {len(rows)} exercises")
 (out / "uebungen.json").write_text(json.dumps(rows, ensure_ascii=False, separators=(",", ":")))

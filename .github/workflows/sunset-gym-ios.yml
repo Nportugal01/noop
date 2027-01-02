@@ -15,7 +15,22 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The game is one HTML file, so the app builds even when the game no longer starts. Nothing is built or published then.
+  start-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Start the game with a saved game
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+          GYM_CHECK_CHANNEL: chrome
+        run: |
+          npm install --silent --no-save --prefix "$RUNNER_TEMP/pw" playwright@1.63.0
+          NODE_PATH="$RUNNER_TEMP/pw/node_modules" node Tools/gym_start_check.js
+
   ios:
+    needs: start-check
     runs-on: macos-26
     timeout-minutes: 60
     steps:
