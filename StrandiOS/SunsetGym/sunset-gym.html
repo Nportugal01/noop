@@ -774,7 +774,7 @@ const build=bis=>{const p=S.prof,K=Object.keys(S.meas).filter(k=>!bis||k<=bis).s
  if(kf){let f=fat(kf);const was=S.meas[kf].w??S.meas[K.find(m=>m<=kf&&S.meas[m].w>0)]?.w;if(w&&was&&kw>kf)f=Math.max(3,(w-was*(1-f/100))/w*100);const u=p?.sex==='f'?8:0;return{fat:u?cap(f,24,45):cap(f,14,36),abs:f<=12+u?2:f<=15+u?1:0,bare:!u&&p?.age>=18}}
  return{fat:w&&p?.h?cap(w/(p.h/100)**2,23,37):0,abs:0}};
 const skin=()=>{const l=S.prof?.look||{};return{shirt:l.sh||0,shorts:l.st||0,gold:!!l.g}};
-const look=r=>({str:r.lv.str.lv,end:r.lv.end.lv,total:r.total.lv,...build(),...skin()});let drawn='',EX={},syncBad=false;
+const look=r=>({str:r.lv.str.lv,end:r.lv.end.lv,total:r.total.lv,...build(),...skin()});let drawn='',EX={},syncBad=false,foodGoal=0;
 const calc=()=>G.calc(S.days,S.meas,S.prof,G.key(new Date()),S.gym&&Object.keys(EX).length?T.strength(S.gym.ses,EX,S.gym.plans):null);
 // Saison: Level 3 gibt die Shirtfarbe, Level 6 die Hosenfarbe, Level 10 goldene Scheiben. Einmal erreicht bleibt es.
 const WIN=[[3,'Shirt'],[6,'Hose'],[10,'Goldene Hantelscheiben']],best=(r,l)=>r.seasons.filter(x=>x.lv>=l).map(x=>(x.no-1)%(F.COL.length-1)+1),winName=(x,l)=>{const c=F.COL[(x.no-1)%(F.COL.length-1)+1][0];return l===10?'Goldene Hantelscheiben':`${l===3?'Shirt':'Hose'} in ${c}`};
@@ -928,7 +928,7 @@ async function many(list,done){if(!ready||busy||!list.length)return;busy=true;$(
  catch(e){console.error(e);out(`Nach ${i} von ${list.length} Einträgen abgebrochen. Prüfe die Verbindung und such die Werte nochmals heraus.`);$('h-ok').hidden=true}
  busy=false;$('h-ok').disabled=$('h-un').disabled=false;filled='';level(render())}
 $('h-ok').onclick=()=>{many(plan,'Fertig. Deine Werte sind im Spiel.');plan=[]};
-let syn=false,foodGoal=0;async function sync(){if(!N.on||!ready||busy||syn)return;syn=true;const st=(t,bad)=>{N.status({t,ok:!bad}).catch(()=>{});if(syncBad!==!!bad){syncBad=!!bad;render()}};
+let syn=false;async function sync(){if(!N.on||!ready||busy||syn)return;syn=true;const st=(t,bad)=>{N.status({t,ok:!bad}).catch(()=>{});if(syncBad!==!!bad){syncBad=!!bad;render()}};
  try{const x=await N.fetch();foodGoal=x.food?.goal||0;const today=G.key(new Date()),R=S.gym?.run,g=N.convert(x,today,[...(S.gym?.ses||[]),...(S.gym?.gone||[]),...(R?[{a:R.a,b:Math.max(now(),R.a+60)}]:[])]),L=H.merge(S,g);
   for(const[c,k,v]of L)S[c][k]=v;
   let p=false;if(S.gym&&x.hrMax>100&&S.gym.hrMax!==x.hrMax){S.gym.hrMax=x.hrMax;p=true}if(!S.prof&&x.profile?.age>=14&&x.profile.h>=130){const f=x.profile.sex==='female';S.prof={age:x.profile.age,h:x.profile.h,sex:f?'f':'m',bf:f?22:12,vo:null,start:today};p=true}
