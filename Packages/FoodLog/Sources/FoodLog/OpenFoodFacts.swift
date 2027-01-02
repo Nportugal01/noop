@@ -6,30 +6,26 @@ public enum OpenFoodFacts {
     public static let userAgent = "NoopFoodLog/1.0"
     private static let fields = "code,product_name,product_name_de,brands,quantity,serving_quantity,nutriments"
 
+    /// The search service also finds an exact barcode. It has answered where the product API timed out.
     public static func request(barcode: Int64) -> URLRequest {
-        let code = String(repeating: "0", count: max(0, (barcode < 100_000_000 ? 8 : 13) - String(barcode).count)) + String(barcode)
-        return request("https://world.openfoodfacts.org/api/v2/product/\(code)", ["fields": fields])
+        let digits = String(barcode)
+        let code = String(repeating: "0", count: max(0, (digits.count <= 8 ? 8 : 13) - digits.count)) + digits
+        return request(["q": "code:\"\(code)\"", "fields": fields])
     }
 
     public static func request(search text: String) -> URLRequest {
-        request("https://search.openfoodfacts.org/search",
-                ["q": FoodCatalog.words(text).joined(separator: " "), "langs": "de,fr,it,en", "page_size": "40", "fields": fields])
+        request(["q": FoodCatalog.words(text).joined(separator: " "), "langs": "de,fr,it,en", "page_size": "40", "fields": fields])
     }
 
-    private static func request(_ url: String, _ query: [String: String]) -> URLRequest {
-        var parts = URLComponents(string: url)!
+    private static func request(_ query: [String: String]) -> URLRequest {
+        var parts = URLComponents(string: "https://search.openfoodfacts.org/search")!
         parts.queryItems = query.sorted { $0.key < $1.key }.map { URLQueryItem(name: $0.key, value: $0.value) }
         var request = URLRequest(url: parts.url!, timeoutInterval: 15)
         request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
         return request
     }
 
-    /// Nil when the product is unknown or its label is incomplete.
-    public static func product(_ data: Data) throws -> Food? {
-        struct Answer: Decodable { let product: Product? }
-        return try JSONDecoder().decode(Answer.self, from: data).product?.food
-    }
-
+    /// The foods in an answer. Products with an incomplete or impossible label are left out.
     public static func search(_ data: Data) throws -> [Food] {
         struct Answer: Decodable { let hits: [Product] }
         var seen = Set<String>()
@@ -61,7 +57,7 @@ public enum OpenFoodFacts {
                 return (try? c?.decode(Double.self, forKey: k)) ?? (try? c?.decode(String.self, forKey: k)).flatMap(Double.init)
             }
             func per100(_ name: String) -> Double? { number("\(name)_100g", in: values) }
-            guard let code = text("code").flatMap(Int64.init), let name = text("product_name_de") ?? text("product_name"),
+            guard let code = text("code").flatMap({ $0.count <= 14 ? Int64($0) : nil }), let name = text("product_name_de") ?? text("product_name"),
                   let kcal = per100("energy-kcal") ?? per100("energy-kj").map({ $0 / 4.184 }),
                   let protein = per100("proteins"), let carbs = per100("carbohydrates"), let fat = per100("fat") else {
                 food = nil
@@ -70,7 +66,10 @@ public enum OpenFoodFacts {
             let nutrients = Nutrients(kcal: kcal, protein: protein, carbs: carbs, fat: fat, sugar: per100("sugars"),
                                       saturated: per100("saturated-fat"), fiber: per100("fiber"), salt: per100("salt"))
             let quantity = text("quantity")?.lowercased() ?? ""
-            let brand = text("brands")?.split(separator: ",").first.map(String.init) ?? ""
+            // The search service writes "xx:ferrero" for Ferrero.
+            var brand = (text("brands")?.split(separator: ",").first.map(String.init) ?? "")
+                .replacingOccurrences(of: "^[a-z]{2}:", with: "", options: .regularExpression)
+            if brand == brand.lowercased() { brand = brand.capitalized }
             food = nutrients.isPossiblePer100
                 ? Food(id: Food.id(barcode: code), name: name.replacingOccurrences(of: "ß", with: "ss"), brand: brand,
                        per100: nutrients, portion: number("serving_quantity", in: c).flatMap { (1...1500).contains($0) ? $0 : nil },

@@ -45,12 +45,13 @@ struct FoodScanView: View {
                 TextField(text: $typed, prompt: german("Zahl unter dem Barcode")) { german("Zahl unter dem Barcode") }
                     .keyboardType(.numberPad).font(StrandFont.bodyNumber)
                 Button { if let code = Barcode.parse(typed) { look(code) } } label: { german("Suchen") }
+                    .buttonStyle(.borderless)
                     .disabled(Barcode.parse(typed) == nil)
             }
             .frame(minHeight: 44)
         case .looking: HStack { ProgressView(); note("Sucht das Produkt …") }
         case .missing(let code):
-            note("Dieses Produkt (\(code)) kennt noch niemand. Erfasse es einmal selbst, danach findet es der Scanner.")
+            note("Für dieses Produkt (\(code)) gibt es keine vollständigen Nährwerte. Erfasse es einmal selbst, danach findet es der Scanner.")
             button("Produkt erfassen") { create(code) }
             button("Anderen Barcode scannen") { phase = .scanning }
         case .notAllowed(let code):

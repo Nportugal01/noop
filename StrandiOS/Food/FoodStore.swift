@@ -134,19 +134,17 @@ final class FoodStore: ObservableObject {
         if let food = diary.own(id: Food.id(barcode: barcode)) { return .found(food) }
         if let food = try? catalog?.food(barcode: barcode) { return .found(food) }
         guard Self.online else { return .notAllowed }
-        do {
-            let (data, answer) = try await URLSession.shared.data(for: OpenFoodFacts.request(barcode: barcode))
-            let status = (answer as? HTTPURLResponse)?.statusCode ?? 0
-            if status == 404 { return .unknown }
-            guard status == 200 else { return .failed }
-            return try OpenFoodFacts.product(data).map(Lookup.found) ?? .unknown
-        } catch { return .failed }
+        guard let found = await ask(OpenFoodFacts.request(barcode: barcode)) else { return .failed }
+        return found.first { $0.id == Food.id(barcode: barcode) }.map(Lookup.found) ?? .unknown
     }
 
     /// Nil when Open Food Facts could not be reached.
     func searchOnline(_ text: String) async -> [Food]? {
-        guard Self.online,
-              let (data, answer) = try? await URLSession.shared.data(for: OpenFoodFacts.request(search: text)),
+        Self.online ? await ask(OpenFoodFacts.request(search: text)) : nil
+    }
+
+    private func ask(_ request: URLRequest) async -> [Food]? {
+        guard let (data, answer) = try? await URLSession.shared.data(for: request),
               (answer as? HTTPURLResponse)?.statusCode == 200 else { return nil }
         return try? OpenFoodFacts.search(data)
     }
