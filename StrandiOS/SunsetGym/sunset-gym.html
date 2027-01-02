@@ -1024,8 +1024,8 @@ async function many(list,done){if(!ready||busy||!list.length)return;busy=true;$(
  busy=false;$('h-ok').disabled=$('h-un').disabled=false;filled='';level(render())}
 $('h-ok').onclick=()=>{many(plan,'Fertig. Deine Werte sind im Spiel.');plan=[]};
 let syn=false;async function sync(){if(!N.on||!ready||busy||syn)return;syn=true;const st=(t,bad)=>{N.status({t,ok:!bad}).catch(()=>{});if(syncBad!==!!bad){syncBad=!!bad;render()}};
- try{const x=await N.fetch();foodGoal=x.food?.goal||0;foodLog=x.food||null;const today=G.key(new Date()),R=S.gym?.run,g=N.convert(x,today,[...(S.gym?.ses||[]),...(S.gym?.gone||[]),...(R?[{a:R.a,b:Math.max(now(),R.a+60)}]:[])]),L=H.merge(S,g);
-  for(const[c,k,v]of L)S[c][k]=v;
+ try{const x=await N.fetch();foodGoal=x.food?.goal||0;const today=G.key(new Date()),R=S.gym?.run,g=N.convert(x,today,[...(S.gym?.ses||[]),...(S.gym?.gone||[]),...(R?[{a:R.a,b:Math.max(now(),R.a+60)}]:[])]),L=H.merge(S,g);
+  foodLog=x.food||null;for(const[c,k,v]of L)S[c][k]=v;
   let p=false;if(S.gym&&x.hrMax>100&&S.gym.hrMax!==x.hrMax){S.gym.hrMax=x.hrMax;p=true}if(!S.prof&&x.profile?.age>=14&&x.profile.h>=130){const f=x.profile.sex==='female';S.prof={age:x.profile.age,h:x.profile.h,sex:f?'f':'m',bf:f?22:12,vo:null,start:today};p=true}
   if(L.length||p){await keep();filled='';prof();level(render())}else lost(render());
   const n=Object.keys(g.days).length;st((n?`Zuletzt abgeglichen um ${new Date().toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'})}. ${n} Tage aus NOOP.`:'NOOP hat noch keine Tageswerte. Verbinde zuerst dein WHOOP und trag es eine Nacht.')+(g.nameless?` ${g.nameless===1?'Ein Training hat':g.nameless+' Trainings haben'} noch keine Sportart. Wähle sie in NOOP unter «Workouts», dann zählen sie mit.`:''))}
