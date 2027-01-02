@@ -38,7 +38,7 @@ final class ScaleReadingTests: XCTestCase {
     func testSavesUnderAppleHealth() async throws {
         let store = try await WhoopStore.inMemory()
         let reading = try XCTUnwrap(try ScaleReading(weightKg: 94.3, bodyFat: 27, measuredAt: now, now: now))
-        try await reading.save(to: store)
+        try await reading.save(to: store, heightCm: 178)
         let points = try await store.metricSeries(deviceId: "apple-health", key: "weight",
                                                   from: reading.day, to: reading.day)
         XCTAssertEqual(points.map(\.value), [94.3])

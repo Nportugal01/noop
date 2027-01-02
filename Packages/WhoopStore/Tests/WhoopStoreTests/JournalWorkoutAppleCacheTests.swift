@@ -382,7 +382,7 @@ final class JournalWorkoutAppleCacheTests: XCTestCase {
 
         // Twice, as an automation does. No body fat this time, so the stored one stays.
         for _ in 0..<2 {
-            try await store.upsertBodyMeasurement(day: day, weightKg: 94.3, bodyFatPct: nil, deviceId: id)
+            try await store.upsertBodyMeasurement(day: day, weightKg: 94.3, bodyFatPct: nil, heightCm: nil, deviceId: id)
         }
 
         let rows = try await store.appleDaily(deviceId: id, from: day, to: day)
@@ -397,8 +397,21 @@ final class JournalWorkoutAppleCacheTests: XCTestCase {
     func testBodyFatAloneLeavesNoDailyRow() async throws {
         let store = try await WhoopStore.inMemory()
         try await store.upsertBodyMeasurement(day: "2027-01-02", weightKg: nil, bodyFatPct: 26.5,
-                                              deviceId: "apple-health")
+                                              heightCm: 180, deviceId: "apple-health")
         let rows = try await store.appleDaily(deviceId: "apple-health", from: "2027-01-01", to: "2027-01-03")
         XCTAssertTrue(rows.isEmpty)
+        let keys = try await store.metricKeys(deviceId: "apple-health")
+        XCTAssertEqual(keys, ["body_fat"], "no weight that day, so nothing to derive")
+    }
+
+    func testLeanMassAndBMIFollowFromWeightThenBodyFat() async throws {
+        let store = try await WhoopStore.inMemory()
+        let id = "apple-health", day = "2027-01-02"
+        try await store.upsertBodyMeasurement(day: day, weightKg: 90, bodyFatPct: nil, heightCm: 180, deviceId: id)
+        try await store.upsertBodyMeasurement(day: day, weightKg: nil, bodyFatPct: 30, heightCm: 180, deviceId: id)
+        let lean = try await store.metricSeries(deviceId: id, key: "lean_mass", from: day, to: day)
+        XCTAssertEqual(try XCTUnwrap(lean.first?.value), 63, accuracy: 1e-9)
+        let bmi = try await store.metricSeries(deviceId: id, key: "bmi", from: day, to: day)
+        XCTAssertEqual(try XCTUnwrap(bmi.first?.value), 27.7778, accuracy: 1e-3)
     }
 }

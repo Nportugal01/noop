@@ -15,33 +15,46 @@ struct LogWeightIntent: AppIntent {
     static var openAppWhenRun = false
     static var authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
-    // All optional: with no sample in Health yet, the automation ends quietly instead of asking.
+    // Optional: with no sample in Health yet, the automation ends quietly instead of asking.
     @Parameter(title: "Weight (kg)")
     var weight: Double?
 
     @Parameter(title: "Measured At")
     var date: Date?
 
-    @Parameter(title: "Body Fat (%)")
-    var bodyFat: Double?
-
     static var parameterSummary: some ParameterSummary {
-        Summary("Log \(\.$weight) kg, measured at \(\.$date)") { \.$bodyFat }
+        Summary("Log \(\.$weight) kg, measured at \(\.$date)")
     }
 
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
-        let reading: ScaleReading?
-        do {
-            reading = try ScaleReading(weightKg: weight, bodyFat: bodyFat, measuredAt: date)
-        } catch ScaleReading.Problem.dateMissing {
-            throw LogWeightError.dateMissing
-        } catch {
-            throw LogWeightError.outOfRange
-        }
-        guard let reading else { return .result(value: String(localized: "No new reading.")) }
-        guard await AppModel.saveFromShortcut(reading) else { throw LogWeightError.notSaved }
-        return .result(value: String(localized: "Saved for \(reading.day)."))
+        .result(value: try await AppModel.saveScaleReading(weightKg: weight, bodyFat: nil, measuredAt: date))
+    }
+}
+
+/// The body fat twin of `LogWeightIntent`. It is an action of its own because Health keeps the two as separate
+/// samples with separate dates: a scale used with socks on writes a weight and no body fat, and the older
+/// body fat must then stay on its own day.
+struct LogBodyFatIntent: AppIntent {
+    static var title: LocalizedStringResource = "Log Body Fat"
+    static var description = IntentDescription(
+        "Save a scale reading from Apple Health in NOOP. Use it in an automation to keep your body fat up to date.")
+    static var openAppWhenRun = false
+    static var authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
+
+    @Parameter(title: "Body Fat (%)")
+    var bodyFat: Double?
+
+    @Parameter(title: "Measured At")
+    var date: Date?
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("Log \(\.$bodyFat) % body fat, measured at \(\.$date)")
+    }
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ReturnsValue<String> {
+        .result(value: try await AppModel.saveScaleReading(weightKg: nil, bodyFat: bodyFat, measuredAt: date))
     }
 }
 
@@ -58,18 +71,28 @@ enum LogWeightError: Swift.Error, CustomLocalizedStringResourceConvertible {
 }
 
 extension AppModel {
-    /// Writes the reading and shows it: the dashboard, the Health screen and the gym's weight curve.
-    static func saveFromShortcut(_ reading: ScaleReading) async -> Bool {
+    /// Checks and writes the reading, then shows it: on the dashboard, the Health screen and in the gym.
+    /// Returns the sentence the Shortcut gets as its result.
+    static func saveScaleReading(weightKg: Double?, bodyFat: Double?, measuredAt: Date?) async throws -> String {
+        let reading: ScaleReading?
+        do {
+            reading = try ScaleReading(weightKg: weightKg, bodyFat: bodyFat, measuredAt: measuredAt)
+        } catch ScaleReading.Problem.dateMissing {
+            throw LogWeightError.dateMissing
+        } catch {
+            throw LogWeightError.outOfRange
+        }
+        guard let reading else { return String(localized: "No new reading.") }
         // A cold launch can hand the intent its first tick before the model exists.
         for _ in 0..<20 where shared == nil { try? await Task.sleep(nanoseconds: 250_000_000) }
-        guard let model = shared, let store = await model.repo.storeHandle() else { return false }
-        do { try await reading.save(to: store) } catch { return false }
+        guard let model = shared, let store = await model.repo.storeHandle() else { throw LogWeightError.notSaved }
+        do { try await reading.save(to: store, heightCm: model.profile.heightCm) } catch { throw LogWeightError.notSaved }
         await model.repo.refresh()
         // The metric series sits outside refresh()'s comparison, so the Health screen's cache goes too.
         model.repo.appleHealthCache = nil
         model.repo.appleHealthLoadedSeq = -1
         SunsetGymBridge.current?.requestSync()
-        return true
+        return String(localized: "Saved for \(reading.day).")
     }
 }
 #endif

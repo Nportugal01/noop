@@ -1,7 +1,7 @@
 import Foundation
 import WhoopStore
 
-/// One reading of a body scale, handed over by the wearer's own Shortcut (`LogWeightIntent` on iOS).
+/// One reading of a body scale, handed over by the wearer's own Shortcut (`LogWeightIntent` and `LogBodyFatIntent` on iOS).
 ///
 /// A free signing identity cannot carry the HealthKit entitlement, so NOOP cannot read the weight itself.
 /// This is the checked form of what the Shortcut sends: a value only gets in with the day it was measured,
@@ -28,8 +28,8 @@ struct ScaleReading: Equatable {
     }
 
     /// Saved under the Apple Health source, never the strap's, like every other Health import.
-    func save(to store: WhoopStore) async throws {
+    func save(to store: WhoopStore, heightCm: Double?) async throws {
         try await store.upsertBodyMeasurement(day: day, weightKg: weightKg, bodyFatPct: bodyFatPct,
-                                              deviceId: ShortcutHealthImport.targetSource)
+                                              heightCm: heightCm, deviceId: ShortcutHealthImport.targetSource)
     }
 }
