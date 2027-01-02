@@ -106,6 +106,8 @@ final class SunsetGymBridge: NSObject, ObservableObject, WKScriptMessageHandlerW
         struct LiftSet: Encodable { let ex: String; let kg: Double?; let reps: Int?; let legs: Bool }
         struct Lift: Encodable { let a: Int; let b: Int; let sets: [LiftSet] }
         struct Value: Encodable { let day: String; let value: Double }
+        /// The protein goal and daily protein of the "Ernährung" screen.
+        struct Food: Encodable { let goal: Double?; let protein: [Value] }
         struct Person: Encodable { let age: Int; let h: Double; let sex: String }
         let days: [Day]
         let workouts: [Workout]
@@ -116,6 +118,7 @@ final class SunsetGymBridge: NSObject, ObservableObject, WKScriptMessageHandlerW
         let fat: [Value]
         let hrMax: Double
         let profile: Person?
+        let food: Food?
     }
 
     private struct SyncStatus: Decodable { let t: String; let ok: Bool }
@@ -369,7 +372,7 @@ final class SunsetGymBridge: NSObject, ObservableObject, WKScriptMessageHandlerW
 
     private func payload() async -> Payload {
         guard let repo else {
-            return Payload(days: [], workouts: [], sleeps: [], lifts: [], vo2: [], weight: [], fat: [], hrMax: 190, profile: nil)
+            return Payload(days: [], workouts: [], sleeps: [], lifts: [], vo2: [], weight: [], fat: [], hrMax: 190, profile: nil, food: nil)
         }
         let now = Date()
         let nowTs = Int(now.timeIntervalSince1970)
@@ -420,7 +423,16 @@ final class SunsetGymBridge: NSObject, ObservableObject, WKScriptMessageHandlerW
                        vo2: vo2.keys.sorted().map { Payload.Value(day: $0, value: vo2[$0] ?? 0) },
                        weight: weight, fat: fat,
                        hrMax: override > 0 ? Double(override) : 208 - 0.7 * Double(age),
-                       profile: profile.map { Payload.Person(age: $0.age, h: $0.heightCm, sex: $0.sex) })
+                       profile: profile.map { Payload.Person(age: $0.age, h: $0.heightCm, sex: $0.sex) },
+                       food: Self.food(from: fromDay, to: today))
+    }
+
+    private static func food(from: String, to: String) -> Payload.Food {
+        let diary = FoodStore.shared.diary
+        let days = Dictionary(grouping: diary.entries.filter { $0.day >= from && $0.day <= to }, by: \.day)
+        return Payload.Food(goal: diary.goal?.protein, protein: days.keys.sorted().map { day in
+            Payload.Value(day: day, value: (days[day] ?? []).reduce(0) { $0 + $1.nutrients.protein })
+        })
     }
 }
 #endif

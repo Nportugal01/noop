@@ -1,0 +1,212 @@
+# Open Food Facts category (English ones without "en:", several joined with a comma) | name | portion | grams | cooking gain
+# Values are NOT in this file: build_food_catalog.py takes the median of every product in the category.
+# Portion grams are typical household amounts, editable in the app. A cooking gain g adds a second,
+# cooked entry whose values are the dry ones divided by g (the water it takes up).
+bananas	Banane	Stück	120
+apples	Apfel	Stück	150
+pears	Birne	Stück	160
+oranges,fresh-oranges	Orange	Stück	150
+clementines,fresh-clementines	Clementine	Stück	70
+mandarins,mandarin-oranges	Mandarine	Stück	70
+lemons	Zitrone	Stück	80
+limes	Limette	Stück	60
+grapefruits	Grapefruit	Stück	240
+kiwis	Kiwi	Stück	75
+strawberries	Erdbeeren	Portion	125
+blueberries	Heidelbeeren	Portion	125
+raspberries	Himbeeren	Portion	125
+blackberries	Brombeeren	Portion	125
+grapes	Trauben	Portion	125
+cherries	Kirschen	Portion	125
+peaches	Pfirsich	Stück	130
+nectarines	Nektarine	Stück	130
+fresh-apricots	Aprikose	Stück	45
+plums	Zwetschge / Pflaume	Stück	35
+mangoes	Mango	Portion	150
+pineapple	Ananas	Portion	150
+watermelons	Wassermelone	Portion	200
+muskmelons,melons	Melone	Portion	200
+avocados	Avocado	Stück	150
+dates	Datteln, getrocknet	Portion	30
+raisins	Rosinen	Portion	30
+dried-apricots	Aprikosen, getrocknet	Portion	30
+dried-figs	Feigen, getrocknet	Portion	30
+tomatoes	Tomate	Stück	100
+cherry-tomatoes	Cherrytomaten	Portion	125
+cucumbers	Gurke	Portion	150
+carrots	Karotten / Rüebli	Portion	120
+broccoli	Broccoli	Portion	150
+cauliflowers	Blumenkohl	Portion	150
+spinachs	Spinat	Portion	150
+zucchini,fresh-zucchini	Zucchetti / Zucchini	Portion	150
+sweet-peppers,red-bell-peppers,peppers	Peperoni / Paprika	Stück	150
+onions	Zwiebel	Stück	80
+garlics	Knoblauch	Zehe	4
+mushrooms	Champignons	Portion	100
+lettuces	Kopfsalat	Portion	80
+iceberg-lettuce	Eisbergsalat	Portion	80
+rocket	Rucola	Portion	50
+green-beans	Grüne Bohnen	Portion	150
+peas	Erbsen	Portion	120
+sweet-corn	Mais	Portion	120
+canned-sweet-corn	Mais, Dose	Portion	140
+asparagus	Spargeln	Portion	200
+leeks	Lauch	Portion	150
+celeriac,celery	Sellerie	Portion	150
+fennel	Fenchel	Portion	150
+cooked-beetroots	Randen / Rote Bete, gekocht	Portion	150
+radishes	Radieschen	Portion	80
+pumpkins	Kürbis	Portion	200
+white-cabbage,cabbages	Weisskohl	Portion	150
+red-cabbage	Rotkohl	Portion	150
+sauerkrauts	Sauerkraut	Portion	150
+brussels-sprouts	Rosenkohl	Portion	150
+potatoes	Kartoffeln	Portion	200
+sweet-potatoes	Süsskartoffeln	Portion	200
+frozen-potato-fries	Pommes frites, tiefgekühlt	Portion	150
+mashed-potatoes	Kartoffelstock / Kartoffelpüree	Portion	200
+white-rices	Reis, weiss, roh	Portion	70	2.7
+brown-rices	Vollreis, roh	Portion	70	2.6
+basmati-rices	Basmatireis, roh	Portion	70	2.7
+dry-pastas	Teigwaren / Nudeln, roh	Portion	80	2.3
+whole-durum-wheat-pasta,dried-wholemeal-pasta	Vollkornteigwaren, roh	Portion	80	2.3
+durum-wheat-semolinas-for-couscous	Couscous, roh	Portion	70	2.5
+bulgur	Bulgur, roh	Portion	70	2.6
+quinoa	Quinoa, roh	Portion	70	2.8
+rolled-oats	Haferflocken	Portion	50
+mueslis	Müesli	Portion	50
+corn-flakes	Cornflakes	Portion	30
+wheat-flours	Weizenmehl	Portion	100
+wholemeal-breads	Vollkornbrot	Scheibe	50
+white-breads	Weissbrot	Scheibe	40
+rye-breads	Roggenbrot	Scheibe	50
+baguettes	Baguette	Portion	60
+sliced-breads	Toastbrot	Scheibe	25
+bread-rolls	Brötchen / Weggli	Stück	60
+croissants	Gipfeli / Croissant	Stück	55
+bread-pretzels	Laugenbrezel	Stück	85
+wraps	Wrap / Tortilla	Stück	60
+crispbreads	Knäckebrot	Scheibe	12
+puffed-rice-cakes	Reiswaffel	Stück	8
+lentils	Linsen, roh	Portion	70	2.5
+canned-chickpeas	Kichererbsen, Dose	Portion	130
+canned-common-beans	Bohnen, Dose	Portion	130
+red-beans	Kidneybohnen	Portion	130
+chicken-eggs	Ei	Stück	55
+chicken-breasts	Pouletbrust / Hähnchenbrust	Portion	150
+chicken-thighs	Pouletschenkel / Hähnchenschenkel	Portion	150
+chicken-wings	Chicken Wings	Portion	150
+cooked-chicken-breast-slices	Pouletbrust-Aufschnitt	Portion	50
+turkey-breasts	Trutenbrust / Putenbrust	Portion	150
+ground-beef-meats,ground-beef	Rindshackfleisch / Rinderhack	Portion	125
+ground-beef-steaks	Hacksteak, Rind	Stück	125
+beef-steaks	Rindssteak	Portion	180
+pork	Schweinefleisch	Portion	150
+bacon	Speck	Portion	30
+white-hams	Schinken, gekocht	Portion	50
+raw-cured-ham	Rohschinken	Portion	40
+meat-of-the-grisons	Bündnerfleisch	Portion	40
+salami	Salami	Portion	30
+cervelat	Cervelat	Stück	100
+frankfurter-sausages	Wienerli	Stück	50
+salmon-fillets,salmon-steaks	Lachs, roh	Portion	130
+smoked-salmons	Rauchlachs	Portion	50
+tunas-in-brine,tuna-in-brine	Thunfisch, Dose, in Wasser	Dose	110
+tuna-in-olive-oil	Thunfisch, Dose, in Öl	Dose	110
+cod-fillets	Kabeljau / Dorsch	Portion	150
+shrimps	Crevetten / Garnelen	Portion	100
+fish-fingers	Fischstäbchen	Stück	30
+plain-tofu,tofu	Tofu	Portion	120
+seitan	Seitan	Portion	120
+tempeh	Tempeh	Portion	120
+whole-milks	Vollmilch	Glas	200
+semi-skimmed-milks	Milch, teilentrahmt	Glas	200
+skimmed-milks	Magermilch	Glas	200
+oat-based-drinks	Haferdrink	Glas	200
+almond-based-drinks	Mandeldrink	Glas	200
+soy-based-drinks	Sojadrink	Glas	200
+plain-yogurts	Joghurt, nature	Becher	180
+greek-style-yogurts	Joghurt, griechische Art	Becher	150
+fruit-yogurts	Fruchtjoghurt	Becher	180
+skyrs	Skyr	Becher	170
+plain-quarks,creamy-quark,quark-with-20-fat-in-dry-mass	Quark	Portion	150
+lean-quark	Magerquark	Portion	150
+cottage-cheeses	Hüttenkäse	Becher	200
+kefir	Kefir	Glas	200
+mozzarella	Mozzarella	Kugel	125
+feta	Feta	Portion	50
+swiss-gruyeres	Gruyère	Portion	30
+emmentaler	Emmentaler	Portion	30
+gouda	Gouda	Scheibe	25
+parmigiano-reggiano	Parmesan	Portion	15
+raclette	Raclettekäse	Portion	150
+cream-cheeses	Frischkäse	Portion	30
+ricotta	Ricotta	Portion	60
+unsalted-butters	Butter	Portion	10
+margarines	Margarine	Portion	10
+creams	Rahm / Sahne	Portion	30
+sour-creams	Sauerrahm	Portion	50
+olive-oils	Olivenöl	Esslöffel	10
+rapeseed-oils	Rapsöl	Esslöffel	10
+sunflower-oils	Sonnenblumenöl	Esslöffel	10
+coconut-oils	Kokosöl	Esslöffel	10
+mayonnaises	Mayonnaise	Esslöffel	15
+ketchup	Ketchup	Esslöffel	15
+mustards	Senf	Teelöffel	5
+pestos	Pesto	Portion	40
+hummus	Hummus	Portion	50
+tomato-sauces	Tomatensauce	Portion	125
+sugars	Zucker	Teelöffel	4
+honeys	Honig	Teelöffel	10
+jams	Konfitüre	Portion	20
+strawberry-jams	Erdbeerkonfitüre	Portion	20
+cocoa-and-hazelnuts-spreads	Nuss-Nougat-Creme	Portion	20
+peanut-butters	Erdnussbutter	Esslöffel	16
+almonds	Mandeln	Portion	25
+walnuts	Baumnüsse / Walnüsse	Portion	25
+hazelnuts	Haselnüsse	Portion	25
+cashew-nuts	Cashewnüsse	Portion	25
+peanuts	Erdnüsse	Portion	25
+pistachios	Pistazien	Portion	25
+mixed-nuts	Nussmischung	Portion	25
+chia	Chiasamen	Esslöffel	12
+flax-seeds	Leinsamen	Esslöffel	10
+sunflower-seeds	Sonnenblumenkerne	Esslöffel	10
+pumpkin-seeds	Kürbiskerne	Esslöffel	10
+milk-chocolates	Milchschokolade	Reihe	20
+dark-chocolates	Dunkle Schokolade	Reihe	20
+potato-crisps	Kartoffelchips	Portion	30
+popcorn	Popcorn	Portion	30
+gummi-candies	Gummibärchen	Portion	30
+biscuits	Guetzli / Kekse	Stück	10
+ice-creams	Glace / Eis	Portion	100
+protein-powders	Proteinpulver	Portion	30
+protein-bars	Proteinriegel	Stück	50
+orange-juices	Orangensaft	Glas	200
+apple-juices	Apfelsaft	Glas	200
+cola-with-sugar,caffeinated-colas	Cola	Glas	300
+diet-cola-soft-drink	Cola Zero / Light	Glas	300
+iced-teas	Eistee	Glas	300
+energy-drinks	Energydrink	Dose	250
+beers	Bier	Stange	330
+non-alcoholic-beers	Bier, alkoholfrei	Stange	330
+red-wines	Rotwein	Glas	100
+white-wines	Weisswein	Glas	100
+margherita-pizzas	Pizza Margherita	Stück	350
+bolognese-lasagne,prepared-lasagne	Lasagne	Portion	350
+chicken-nuggets	Chicken Nuggets	Stück	18
+falafels	Falafel	Stück	20
+sushis	Sushi	Portion	200
+cheeseburgers,beef-hamburgers	Hamburger, fertig	Stück	150
+cordons-bleus	Cordon bleu	Stück	180
+potato-gnocchi	Gnocchi	Portion	200
+stuffed-pastas	Gefüllte Teigwaren	Portion	200
+spatzle,swabian-spatzle	Spätzli / Spätzle	Portion	200
+rostis,frozen-potato-rostis	Rösti	Portion	250
+olives	Oliven	Portion	30
+pickled-gherkins	Essiggurken	Portion	30
+tzatzikis	Tzatziki	Portion	50
+guacamoles	Guacamole	Portion	50
+doner-kebab	Kebab	Stück	350
+fr:fondues	Fondue (Käse)	Portion	200
+cheeses	Käse, allgemein	Portion	30
