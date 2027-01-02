@@ -21,6 +21,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
+      - name: Check the training rules
+        run: node Tools/gym_rules_check.js
       - name: Start the game with a saved game
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
@@ -43,7 +45,7 @@ jobs:
         run: |
           { xcodebuild -version; git ls-files -s -- . ':!android' ':!docs' ':!StrandiOS/SunsetGym/sunset-gym.html' \
               ':!Tools/fetch_gym_exercises.sh' ':!Tools/gym_picture_align.json' ':!Tools/gym_start_check.js' \
-              ':!Tools/gym_page.js' ':!.claude'; } |
+              ':!Tools/gym_rules_check.js' ':!Tools/gym_page.js' ':!.claude'; } |
             shasum -a 256 | awk '{print "hash=" $1}' | tee -a "$GITHUB_OUTPUT"
       - name: Reuse the compiled app
         id: app

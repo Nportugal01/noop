@@ -17,9 +17,12 @@ const file = process.argv[2];
       const views = await page.$$eval('.ap button[data-v]', l => l.filter(b => b.offsetParent).map(b => b.dataset.v));
       if (views.length < 5) bad.push(`app: only ${views.length} tiles on the home screen`);
       for (const v of views) { await tap(`.ap [data-v="${v}"]`); await page.waitForSelector(`#${v}:not([hidden])`); await tap(`#${v} header button`); }
+      await page.evaluate(() => { location.hash = 'bericht'; });
+      await page.waitForSelector('#bericht:not([hidden]) #wb > *'); await tap('#bericht header button'); await tap('#werte header button');
       await tap('.ap [data-v="training"]');
       await tap('[data-g="start:a"]');
       await page.waitForSelector('.pic canvas');
+      await page.waitForSelector('#l-d');   // the duel with the last workout
       await tap('[data-g="set"]'); await page.waitForTimeout(300); await tap('[data-g="stop"]');
       await page.waitForSelector('#l-v');
       await page.waitForTimeout(300);

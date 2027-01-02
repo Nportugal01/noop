@@ -27,7 +27,7 @@ function app({ port, pulse }) {
     load: () => game, save: s => { window.check.saved = JSON.parse(s); return true; },
     exercises: () => [ex('bench-press', 'Bankdruecken', 'pectoralis_major', ['start', 'peak']), ex('lat-pulldown', 'Latzug', 'latissimus_dorsi', ['main'])],
     pulse: t => ({ bpm: window.check.bpm, strap: true, s: window.check.hr.filter(x => x[0] > +t) }), pulseRange: s => { const [a, b] = s.split(',').map(Number); return window.check.hr.filter(x => x[0] >= a && x[0] <= b); },
-    noop: () => ({ days: [{ day: key(0), sleepMin: 430, recovery: 60, steps: 4000 }], workouts: [], sleeps: [], lifts: [], vo2: [], weight: [], hrMax: 190, profile: null, food: { goal: 150, protein: [{ day: key(0), value: 160 }] } }),
+    noop: () => ({ days: [{ day: key(0), sleepMin: 430, recovery: 60, steps: 4000 }], workouts: [], sleeps: [], lifts: [], vo2: [], weight: [], hrMax: 190, profile: null, food: { goal: 150, kcalGoal: 2200, protein: [{ day: key(0), value: 160 }], kcal: [{ day: key(0), value: 2100 }] } }),
     coachInfo: () => ({ ready: false, on: false, consent: false }), backupInfo: () => ({ info: {} }), photosRead: () => [],
   };
   window.webkit = { messageHandlers: { gym: { postMessage: async m => { const { op, state } = JSON.parse(m); return JSON.stringify(ops[op]?.(state) ?? null); } } } };
